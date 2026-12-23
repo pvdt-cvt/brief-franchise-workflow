@@ -1,0 +1,3422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brief / Franchise — Interactive Workflow</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-muted: #e5e7eb;
+      --border: #d1d5db;
+      --ink: #111827;
+      --muted: #6b7280;
+
+      /* Wireframe color-coding tokens */
+      --cat-bg: #fef9c3;
+      --cat-card: #fffbeb;
+      --cat-border: #eab308;
+      --cat-ink: #854d0e;
+
+      --fran-bg: #fee2e2;
+      --fran-card: #fff5f5;
+      --fran-border: #ef4444;
+      --fran-ink: #991b1b;
+
+      --aud-bg: #dcfce7;
+      --aud-card: #f0fdf4;
+      --aud-border: #22c55e;
+      --aud-ink: #166534;
+
+      --brand: #1f2937;
+      --brand-ink: #ffffff;
+      --accent: #2563eb;
+      --warn-bg: #ffedd5;
+      --warn-border: #f97316;
+      --warn-ink: #9a3412;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(17, 24, 39, 0.08), 0 1px 2px rgba(17, 24, 39, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Shell */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .step-counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Stepper Navigation */
+    .stepper-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stepper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .step-btn:hover {
+      background: #eceef2;
+    }
+
+    .step-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .step-btn[aria-current="step"] {
+      background: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--border);
+      color: var(--ink);
+    }
+
+    .step-btn[aria-current="step"] .step-num {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .step-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-dots {
+      display: inline-flex;
+      gap: 3px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-cat { background: var(--cat-border); }
+    .dot-fran { background: var(--fran-border); }
+    .dot-aud { background: var(--aud-border); }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .step-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Wireframe Outer Gray Stage */
+    .stage-panel {
+      background: #dcdfe4;
+      border: 1px solid #c5c9d0;
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Color-coded Section Blocks */
+    .block {
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow);
+    }
+
+    .block-cat {
+      background: var(--cat-bg);
+      border-color: var(--cat-border);
+    }
+
+    .block-fran {
+      background: var(--fran-bg);
+      border-color: var(--fran-border);
+    }
+
+    .block-aud {
+      background: var(--aud-bg);
+      border-color: var(--aud-border);
+    }
+
+    .block-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .block-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-cat .block-title { color: var(--cat-ink); }
+    .block-fran .block-title { color: var(--fran-ink); }
+    .block-aud .block-title { color: var(--aud-ink); }
+
+    /* Sub-section Grids */
+    .subgrid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .subgrid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .subgrid-general {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .subcard {
+      border-radius: 6px;
+      padding: 12px;
+      border: 1.5px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .block-cat .subcard {
+      background: var(--cat-card);
+      border-color: var(--cat-border);
+    }
+
+    .block-fran .subcard {
+      background: var(--fran-card);
+      border-color: var(--fran-border);
+    }
+
+    .block-aud .subcard {
+      background: var(--aud-card);
+      border-color: var(--aud-border);
+    }
+
+    /* Brief Scope: Strategic intent & Franchise/Product Priority */
+    .block-intent {
+      background: #c8ccd2;
+      border-color: #8b919a;
+    }
+
+    .block-intent .block-title {
+      color: var(--ink);
+    }
+
+    .block-intent .subcard {
+      background: var(--cat-bg);
+      border-color: var(--cat-border);
+    }
+
+    .scope-fran-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(234, 179, 8, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scope-fran-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scope-fran-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cat-ink);
+      margin: 0;
+    }
+
+    .scope-fran-row {
+      background: var(--fran-bg);
+      border: 2px solid var(--fran-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      box-shadow: var(--shadow);
+    }
+
+    .scope-fran-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scope-fran-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .products-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .products-col-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .products-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .product-item {
+      background: var(--fran-card);
+      border: 1.5px solid var(--fran-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--fran-border);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .rank-controls {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rank-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .rank-btn:hover:not(:disabled) {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .rank-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .rank-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    @media (max-width: 760px) {
+      .scope-fran-row {
+        grid-template-columns: 1fr;
+      }
+      .subgrid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .competitors-mode-bar {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--cat-card);
+      border: 1.5px dashed var(--cat-border);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .competitors-mode-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-pill-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--cat-border);
+      background: var(--surface);
+      color: var(--cat-ink);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-pill-btn:hover {
+      background: #fef3c7;
+    }
+
+    .mode-pill-btn[aria-pressed="true"] {
+      background: var(--cat-border);
+      color: #ffffff;
+    }
+
+    .mode-pill-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .block-brand-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .collapse-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .collapse-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .req-star {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--fran-ink);
+      margin-top: 2px;
+    }
+
+    .input:disabled {
+      background: #f3f4f6;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .input[aria-invalid="true"] {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .pct-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pct-input-wrap .input {
+      padding-right: 28px;
+    }
+
+    .pct-suffix {
+      position: absolute;
+      right: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .budget-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cat-card);
+      color: var(--cat-ink);
+      border: 1px solid var(--cat-border);
+    }
+
+    .budget-summary-pill.is-over {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #dc2626;
+    }
+
+    .budget-error-banner {
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    label.field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .rich-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      min-height: 76px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      cursor: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .rich-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .rich-textarea:empty::before {
+      content: attr(data-placeholder);
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    .agentic-text {
+      background-color: #ffe4e6;
+      font-style: italic;
+      color: #4c0519;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .textarea.is-agentic {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      font-style: italic;
+      color: #4c0519;
+    }
+
+    /* Progression Module */
+    .progression-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progression-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progression-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .progression-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .prog-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 180px;
+      flex: 1 1 200px;
+      max-width: 300px;
+    }
+
+    .prog-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+    }
+
+    .prog-track {
+      flex: 1 1 auto;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--fran-border);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .prog-fill.is-complete {
+      background: var(--aud-border);
+    }
+
+    .prog-pct {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Agentic Mode Toggle */
+    .agentic-toggle-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .agentic-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fran-ink);
+    }
+
+    .agentic-segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .agentic-segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .agentic-segmented button[aria-pressed="true"].is-yes {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .agentic-segmented button[aria-pressed="true"].is-no {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .inline-name-input {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fran-ink);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 6px;
+      padding: 4px 10px;
+      min-width: 160px;
+    }
+
+    .inline-name-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--fran-border);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+    .btn-primary:hover { background: #374151; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #f9fafb; }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--fran-ink);
+      border-color: rgba(239, 68, 68, 0.35);
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .btn-ghost-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Audience Profile Row Layout (Green Audience -> Red Arrow -> Coral Franchise + Objective) */
+    .audience-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 1.25fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .arrow-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fran-border);
+      padding: 0 2px;
+    }
+
+    .links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .link-chain {
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .chain-stem {
+      width: 2px;
+      height: 16px;
+      background: var(--fran-border);
+      margin: 0 auto;
+    }
+
+    .fran-node, .obj-node {
+      background: var(--fran-bg);
+      border: 2px solid var(--fran-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* FOR DISCUSSION Callout */
+    .discussion-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .discussion-text {
+      font-size: 13px;
+      color: var(--warn-ink);
+      flex: 1 1 280px;
+    }
+
+    .badge-discussion {
+      display: inline-block;
+      background: var(--warn-border);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--warn-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warn-ink);
+      cursor: pointer;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--warn-border);
+      color: #ffffff;
+    }
+
+    /* Context Pills in Audience Strategy */
+    .context-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--fran-bg);
+      color: var(--fran-ink);
+      border: 1px solid var(--fran-border);
+    }
+
+    /* Tabs in General Info */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 2px solid #c5c9d0;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Footer Navigation */
+    .step-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .audience-row {
+        grid-template-columns: 1fr;
+      }
+      .arrow-connector {
+        transform: rotate(90deg);
+        padding: 4px 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 16px;
+      }
+    }
+
+    /* Suggested Audience Cohorts Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(17, 24, 39, 0.25);
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .modal-close {
+      appearance: none;
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+    }
+
+    .cohort-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .cohort-col-right {
+      border-left: 1px solid var(--border);
+      padding-left: 24px;
+    }
+
+    .cohort-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cohort-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .cohort-demo-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid var(--border);
+    }
+
+    .cohort-sample-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+    }
+
+    .cohort-desc {
+      font-size: 13px;
+      color: var(--ink);
+      margin: 0 0 16px;
+      line-height: 1.55;
+    }
+
+    .cohort-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+
+    .cohort-text {
+      font-size: 13px;
+      color: #374151;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .cohort-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cohort-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      background: #f9fafb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pager-btn {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pager-btn:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+
+    .pager-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .cohort-grid {
+        grid-template-columns: 1fr;
+      }
+      .cohort-col-right {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+      }
+    }
+
+    .prod-tier-select {
+      width: auto;
+      min-width: 96px;
+      flex-shrink: 0;
+    }
+
+    .split-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--cat-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .split-toggle button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cat-ink);
+      cursor: pointer;
+    }
+
+    .split-toggle button[aria-pressed="true"] {
+      background: var(--cat-border);
+      color: #ffffff;
+    }
+
+    .socio-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .socio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--aud-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .socio-chip.is-selected {
+      background: var(--aud-border);
+      color: #ffffff;
+    }
+
+    .socio-chip input {
+      accent-color: #166534;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .recap-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .recap-link-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--fran-bg);
+      border: 1.5px solid var(--fran-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 680px) {
+      .recap-link-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gen-subsection {
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .gen-subsection-title {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fran-ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-badge">Brief / Franchise</span>
+        <h1 class="brand-title">Strategy &amp; Planning Workflow</h1>
+      </div>
+      <div class="step-counter" id="stepCounter">Step 1 of 5</div>
+    </div>
+  </header>
+
+  <nav class="stepper-wrap" aria-label="Workflow steps">
+    <div class="stepper" id="stepper"></div>
+  </nav>
+
+  <section class="progression-wrap" id="progressionBar" aria-label="Franchise completion progression"></section>
+
+  <main class="container" id="mainContent"></main>
+
+  <script>
+    (function () {
+      const STEPS = [
+        { id: 'scope', num: 1, title: 'Brief scope', sub: 'Category, Franchises & Intent', dots: ['cat', 'fran'] },
+        { id: 'annual', num: 2, title: 'Annual strategy', sub: 'Category & Franchises', dots: ['cat', 'fran'] },
+        { id: 'profile', num: 3, title: 'Audience profile', sub: 'Link to Franchise & Objective', dots: ['aud', 'fran'] },
+        { id: 'strategy', num: 4, title: 'Audience strategy', sub: 'Deep dive per audience', dots: ['aud'] },
+        { id: 'general', num: 5, title: 'General info', sub: 'Franchise-specific tabs', dots: ['fran'] }
+      ];
+
+      const OBJECTIVE_OPTIONS = [
+        'Expand Core - Grow consumers through cross-sell & up-sell',
+        'Loyalize - Build brand loyalty & advocacy',
+        'Reactivate - Bring consumers back to the brand',
+        'Recruit New - Bring in consumers new to the brand or category overall',
+        'Retain - Keep existing consumers engaged and active to drive retention'
+      ];
+
+      const SOCIO_VISION_OPTIONS = [
+        'None',
+        'Alpha Game-Changers',
+        'Chic Global Achievers',
+        'Classic Traditionalists',
+        'Cool Success Seekers',
+        'Digital Stars',
+        'Fierce Explorers',
+        'Protection Seekers',
+        'Simplicity Seekers',
+        'Simplicity-Loving Soccer Moms',
+        'Struggling Strivers',
+        'Sweet Dreamers'
+      ];
+
+      function createFranchise(id, name, products) {
+        return {
+          id,
+          subCategory: '',
+          name,
+          keyCompetitors: '',
+          mediaBudget: '',
+          mediaBudgetPct: '',
+          agenticStep2: false,
+          agenticStep4: false,
+          agenticFields: {},
+          products: products || [{ id: 'p' + Date.now() + Math.floor(Math.random() * 100), name: '', tier: '' }],
+          existingImpact: '',
+          desiredImpact: '',
+          barriers: '',
+          portfolioConflicts: '',
+          competitorsPerformance: '',
+          socioVisionSegments: [],
+          general: {
+            creativePlatformDmi: '',
+            creativePlatformLocalised: '',
+            advocacyFramework: '',
+            ambassadorTalents: '',
+            broaderMarketingPlans: '',
+            betIqInsights: '',
+            existingContext: '',
+            mediaConsiderations: '',
+            onlineDestinations: '',
+            retailConsiderations: '',
+            otherConsiderations: '',
+            measurementOfSuccess: '',
+            innovationAppetite: '',
+            elementsToTest: '',
+            thinkDifferently: '',
+            productLaunchDate: '',
+            moments: '',
+            dtcAvailability: '',
+            retailersStock: ''
+          }
+        };
+      }
+
+      const SUGGESTED_COHORTS = [
+        {
+          id: 'cohort-1',
+          isSample: false,
+          name: 'The Viral Glow Seeker',
+          demographicTag: 'W18-24',
+          description: "Capture the highly active Gen Z skincare enthusiast who is obsessed with the 'glass skin' aesthetic and is 208% more likely to purchase skin problem treatments online, leveraging TikTok 'Mask-vocacy' and GRWM content to drive viral adoption of the hydrogel mask.",
+          whyThisFits: "This cohort is 79% more likely than the average consumer to have used facial skincare products in the last week, and 131% more likely to have purchased skin problem treatments in the last month. This strong category affinity makes them highly receptive to the Revitalift Glass Skin franchise, especially the Glass Skin Mask's 90-minute hydrogel technology that turns clear, providing a highly visual and shareable experience that fits seamlessly into their active, trend-driven routines.",
+          passionPoints: ['Music', 'Food And Drink', 'Skincare And Beauty', 'Cooking And Dining Out', 'New Technology'],
+          advocacyDrivers: ['High-quality Products', 'Brand Love', 'Rewards And Incentives', 'Great Customer Service', 'Alignment With Personal Interests'],
+          demographics: 'This cohort consists of US female shoppers aged 18–24, with a significant portion pursuing higher education and vocational training. They are highly dynamic, with many preparing to move out of their hometowns or start dating.',
+          mindsetAndBehaviors: 'They are highly appearance-conscious, prioritizing skincare and beauty, while remaining confident in adopting new technologies. They also value health-consciousness and independent, local shopping experiences.',
+          discoveryMethods: 'Social Media Ads, Online Retail Websites, Mobile App Advertisements, Social Media Recommendations, Influencer Endorsements',
+          preferredRetailers: 'Local Or Independent Retailers, Online Cosmetics Stores, Big Retailers, Online Retail Websites'
+        },
+        {
+          id: 'cohort-2',
+          isSample: true,
+          name: 'Sample Cohort 2 — Ingredient-Focused Loyalist',
+          demographicTag: 'W25-34',
+          description: 'Sample cohort placeholder: research-driven skincare buyer who compares active ingredients and clinical efficacy before committing to a daily regimen.',
+          whyThisFits: 'Sample fit rationale: responds strongly to dermatologist-backed claims, transparent ingredient percentages, and repeat-purchase bundle value.',
+          passionPoints: ['Health & Wellness', 'Skincare And Beauty', 'Science & Research'],
+          advocacyDrivers: ['Proven Efficacy', 'Ingredient Transparency', 'Brand Love'],
+          demographics: 'Sample demographics: urban and suburban professionals aged 25–34.',
+          mindsetAndBehaviors: 'Methodical, label-reading, and loyal once a product proves consistent results.',
+          discoveryMethods: 'Search Engines, Dermatologist Content, Online Retail Reviews, Brand Websites',
+          preferredRetailers: 'Online Cosmetics Stores, Pharmacies, Big Retailers'
+        },
+        {
+          id: 'cohort-3',
+          isSample: true,
+          name: 'Sample Cohort 3 — Time-Pressed Minimalist',
+          demographicTag: 'A25-44',
+          description: 'Sample cohort placeholder: busy shopper seeking multi-benefit routines that simplify daily care without sacrificing results.',
+          whyThisFits: 'Sample fit rationale: values fast, intuitive routines and clear before-and-after proof points.',
+          passionPoints: ['Fitness', 'Travel', 'Productivity', 'Skincare And Beauty'],
+          advocacyDrivers: ['Convenience', 'High-quality Products', 'Time-saving Solutions'],
+          demographics: 'Sample demographics: working adults aged 25–44 balancing career and family.',
+          mindsetAndBehaviors: 'Pragmatic, convenience-first, and receptive to subscription or auto-replenish offers.',
+          discoveryMethods: 'Connected TV, Online Retail Websites, Mobile App Advertisements',
+          preferredRetailers: 'Mass Retailers, Online Retail Websites, Express Delivery Apps'
+        },
+        {
+          id: 'cohort-4',
+          isSample: true,
+          name: 'Sample Cohort 4 — Prestige Value Switcher',
+          demographicTag: 'W35-54',
+          description: 'Sample cohort placeholder: experienced category shopper open to switching from prestige brands when offered comparable performance at accessible value.',
+          whyThisFits: 'Sample fit rationale: high category spend with strong responsiveness to side-by-side efficacy comparisons and loyalty rewards.',
+          passionPoints: ['Cooking And Dining Out', 'Travel', 'Skincare And Beauty', 'Wellness'],
+          advocacyDrivers: ['Value For Money', 'High-quality Products', 'Rewards And Incentives'],
+          demographics: 'Sample demographics: established households aged 35–54.',
+          mindsetAndBehaviors: 'Quality-conscious, brand-discerning, and motivated by smart value.',
+          discoveryMethods: 'Social Media Recommendations, Editorial Reviews, In-Store Displays',
+          preferredRetailers: 'Big Retailers, Department Stores, Online Cosmetics Stores'
+        }
+      ];
+
+      const state = {
+        currentStep: 0,
+        activeAnnualTabIndex: 0,
+        activeProfileTabIndex: 0,
+        activeStrategyTabIndex: 0,
+        activeGeneralTabIndex: 0,
+        suggestedModalOpen: false,
+        suggestedCohortIndex: 0,
+        brandInfoOpen: true,
+        scope: {
+          briefName: '',
+          briefingPeriod: '',
+          market: '',
+          division: '',
+          brand: '',
+          category: '',
+          keyCompetitorsMode: null,
+          keyCompetitors: '',
+          totalMediaBudget: '',
+          budgetPhasing: '',
+          awarenessTransactionalRatio: '',
+          businessObjective: '',
+          marketingObjective: '',
+          budgetSplitMode: 'amount'
+        },
+        brandInfo: {
+          dateIssued: '',
+          marketingLead: '',
+          mediaLead: '',
+          ddxLead: '',
+          aiLead: ''
+        },
+        category: {
+          brandChallenge: '',
+          changedSinceLastYear: '',
+          brandContext: '',
+          brandEquityAnalysis: '',
+          competitorsPerformance: ''
+        },
+        franchises: [
+          createFranchise('f1', 'Franchise #1', [
+            { id: 'p1', name: '', tier: '' },
+            { id: 'p2', name: '', tier: '' }
+          ]),
+          createFranchise('f2', 'Franchise #2', [
+            { id: 'p3', name: '', tier: '' }
+          ])
+        ],
+        audiences: []
+      };
+
+      const stepperEl = document.getElementById('stepper');
+      const progressionEl = document.getElementById('progressionBar');
+      const mainEl = document.getElementById('mainContent');
+      const counterEl = document.getElementById('stepCounter');
+
+      function plainTextFromHtml(html) {
+        if (!html) return '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return (tmp.textContent || '').replace(/\u200B/g, '').trim();
+      }
+
+      function stripAgenticSpans(html) {
+        if (!html) return '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        tmp.querySelectorAll('.agentic-text').forEach(el => el.remove());
+        const cleaned = tmp.innerHTML.replace(/\u200B/g, '').trim();
+        return plainTextFromHtml(cleaned) ? cleaned : '';
+      }
+
+      function getFranchiseCompletionPct(f) {
+        const checks = [];
+        // Step 1: Brief scope (franchise fields)
+        checks.push(Boolean(f.subCategory));
+        checks.push(Boolean(f.subCategory && f.name.trim()));
+        const hasBudget = state.scope.budgetSplitMode === 'percent'
+          ? Boolean(String(f.mediaBudgetPct).trim())
+          : Boolean(String(f.mediaBudget).trim());
+        checks.push(hasBudget);
+        checks.push(f.products.some(p => p.name.trim().length > 0));
+        if (state.scope.keyCompetitorsMode === 'franchise') {
+          checks.push(Boolean(f.keyCompetitors.trim()));
+        }
+
+        // Step 2: Annual strategy (franchise fields)
+        checks.push(Boolean(plainTextFromHtml(f.existingImpact)));
+        checks.push(Boolean(plainTextFromHtml(f.desiredImpact)));
+        checks.push(Boolean(plainTextFromHtml(f.barriers)));
+        checks.push(Boolean(plainTextFromHtml(f.portfolioConflicts)));
+        if (state.scope.keyCompetitorsMode === 'franchise') {
+          checks.push(Boolean(plainTextFromHtml(f.competitorsPerformance)));
+        }
+
+        // Step 3: Audience profile (at least 1 linked audience with an objective + socio vision segments)
+        const linkedAuds = state.audiences.filter(a => a.links.some(l => l.franchiseId === f.id));
+        checks.push(linkedAuds.some(a => {
+          const lnk = a.links.find(l => l.franchiseId === f.id);
+          return Boolean(lnk && lnk.objective);
+        }));
+        checks.push(Array.isArray(f.socioVisionSegments) && f.socioVisionSegments.length > 0);
+
+        // Step 4: Audience strategy (3 fields per linked audience, or 3 slots if none linked yet)
+        if (linkedAuds.length === 0) {
+          checks.push(false, false, false);
+        } else {
+          linkedAuds.forEach(a => {
+            checks.push(Boolean(plainTextFromHtml(a.strategy.segmentDetails)));
+            checks.push(Boolean(plainTextFromHtml(a.strategy.behaviorsAndMotives)));
+            checks.push(Boolean(plainTextFromHtml(a.strategy.pastPurchaseBehavior)));
+          });
+        }
+
+        // Step 5: General info (7 fields)
+        Object.values(f.general).forEach(val => {
+          checks.push(Boolean(String(val).trim()));
+        });
+
+        const done = checks.filter(Boolean).length;
+        return checks.length ? Math.round((done / checks.length) * 100) : 0;
+      }
+
+      function renderProgressionBar() {
+        if (!progressionEl) return;
+        const itemsHtml = state.franchises.map((f, idx) => {
+          const pct = getFranchiseCompletionPct(f);
+          const name = f.name.trim() || `Franchise #${idx + 1}`;
+          return `
+            <div class="prog-item" title="${esc(name)}: ${pct}% complete">
+              <span class="prog-name">${esc(name)}</span>
+              <div class="prog-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(name)} completion">
+                <div class="prog-fill ${pct === 100 ? 'is-complete' : ''}" style="width:${pct}%"></div>
+              </div>
+              <span class="prog-pct">${pct}%</span>
+            </div>
+          `;
+        }).join('');
+
+        progressionEl.innerHTML = `
+          <div class="progression-inner">
+            <span class="progression-label">Franchise progression</span>
+            <div class="progression-list">${itemsHtml}</div>
+          </div>
+        `;
+      }
+
+      function applyAgenticMode(f, stepNum, enable) {
+        const franLabel = f.name.trim() || 'this franchise';
+        if (stepNum === 2) {
+          f.agenticStep2 = enable;
+          const defaults = {
+            existingImpact: `Agentic draft: ${franLabel} currently drives core category awareness and baseline repeat purchase across priority retail channels.`,
+            desiredImpact: `Agentic draft: Accelerate incremental household penetration and lift conversion among high-intent category shoppers for ${franLabel}.`,
+            barriers: `Agentic draft: Price-value perception and low regimen education among first-time buyers limit trial for ${franLabel}.`,
+            portfolioConflicts: `Agentic draft: Potential overlap with adjacent core SKUs in ${franLabel}; differentiate via hero regimen positioning.`,
+            competitorsPerformance: `Agentic draft: Key competitors in ${franLabel} are investing heavily in creator-led social proof and promotional bundling.`
+          };
+          const keys = state.scope.keyCompetitorsMode === 'franchise'
+            ? ['existingImpact', 'desiredImpact', 'barriers', 'portfolioConflicts', 'competitorsPerformance']
+            : ['existingImpact', 'desiredImpact', 'barriers', 'portfolioConflicts'];
+
+          keys.forEach(k => {
+            const flagKey = `step2:${k}`;
+            if (enable) {
+              if (!plainTextFromHtml(f[k])) {
+                f[k] = `<span class="agentic-text" contenteditable="false">${esc(defaults[k])}</span>&#8203;`;
+                f.agenticFields[flagKey] = true;
+              }
+            } else if (f.agenticFields[flagKey]) {
+              f[k] = stripAgenticSpans(f[k]);
+              delete f.agenticFields[flagKey];
+            }
+          });
+        } else if (stepNum === 4) {
+          f.agenticStep4 = enable;
+          const linkedAuds = state.audiences.filter(a => a.links.some(l => l.franchiseId === f.id));
+          linkedAuds.forEach(a => {
+            const audLabel = a.name.trim() || 'this audience';
+            const defaults = {
+              segmentDetails: `Agentic draft: ${audLabel} represents digitally active category buyers for ${franLabel} with high responsiveness to social discovery.`,
+              behaviorsAndMotives: `Agentic draft: Motivated by visible efficacy, peer validation, and seamless routine fit when evaluating ${franLabel}.`,
+              pastPurchaseBehavior: `Agentic draft: Prior category purchases skew toward online specialty retail and promotional trial packs.`
+            };
+            ['segmentDetails', 'behaviorsAndMotives', 'pastPurchaseBehavior'].forEach(k => {
+              const flagKey = `step4:${a.id}:${k}`;
+              if (enable) {
+                if (!plainTextFromHtml(a.strategy[k])) {
+                  a.strategy[k] = `<span class="agentic-text" contenteditable="false">${esc(defaults[k])}</span>&#8203;`;
+                  f.agenticFields[flagKey] = true;
+                }
+              } else if (f.agenticFields[flagKey]) {
+                a.strategy[k] = stripAgenticSpans(a.strategy[k]);
+                delete f.agenticFields[flagKey];
+              }
+            });
+          });
+        }
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getFranchiseName(id) {
+        const f = state.franchises.find(x => x.id === id);
+        return f ? (f.name.trim() || 'Unnamed Franchise') : 'Unassigned';
+      }
+
+      function parseBudgetNumber(str) {
+        const cleaned = String(str ?? '').replace(/[^0-9.\-]/g, '');
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) && num > 0 ? num : null;
+      }
+
+      function getTotalAllocatedBudget() {
+        return state.franchises.reduce((sum, f) => {
+          const val = parseFloat(f.mediaBudget);
+          return sum + (Number.isFinite(val) && val > 0 ? val : 0);
+        }, 0);
+      }
+
+      function getTotalAllocatedPct() {
+        return state.franchises.reduce((sum, f) => {
+          const val = parseFloat(f.mediaBudgetPct);
+          return sum + (Number.isFinite(val) && val > 0 ? val : 0);
+        }, 0);
+      }
+
+      function formatBudgetReminder(totalBudgetNum, totalAllocated) {
+        if (!totalBudgetNum) {
+          return 'Reminder: Total media budget not set in Strategic intent';
+        }
+        const remaining = totalBudgetNum - totalAllocated;
+        return `Total media budget: ${totalBudgetNum.toLocaleString()} \u2022 Remaining: ${remaining.toLocaleString()}`;
+      }
+
+      function formatPctReminder(pctVal, totalBudgetNum, totalAllocatedPct) {
+        const pct = parseFloat(pctVal);
+        const remPct = Math.max(0, 100 - totalAllocatedPct);
+        if (!totalBudgetNum) {
+          return `Remaining: ${Number(remPct.toFixed(2))}% \u2022 Total media budget not set`;
+        }
+        const amtPart = Number.isFinite(pct) && pct > 0
+          ? `= ${((totalBudgetNum * pct) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} of ${totalBudgetNum.toLocaleString()} \u2022 `
+          : `Total media budget: ${totalBudgetNum.toLocaleString()} \u2022 `;
+        return `${amtPart}Remaining: ${Number(remPct.toFixed(2))}%`;
+      }
+
+      function renderStepper() {
+        counterEl.textContent = `Step ${state.currentStep + 1} of ${STEPS.length}`;
+        stepperEl.innerHTML = STEPS.map((step, idx) => {
+          const isCurrent = idx === state.currentStep;
+          const dotsHtml = step.dots.map(d => `<span class="dot dot-${d}" aria-hidden="true"></span>`).join('');
+          return `
+            <button type="button" class="step-btn" data-step="${idx}" ${isCurrent ? 'aria-current="step"' : ''}>
+              <span class="step-num">${step.num}</span>
+              <span class="step-meta">
+                <span class="step-label">${esc(step.title)}</span>
+                <span class="step-sub">${esc(step.sub)}</span>
+              </span>
+              <span class="color-dots">${dotsHtml}</span>
+            </button>
+          `;
+        }).join('');
+
+        stepperEl.querySelectorAll('.step-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.currentStep = Number(btn.dataset.step);
+            render();
+          });
+        });
+      }
+
+      function renderFooter() {
+        const isFirst = state.currentStep === 0;
+        const isLast = state.currentStep === STEPS.length - 1;
+        return `
+          <div class="step-footer">
+            <button type="button" class="btn btn-secondary" id="prevStepBtn" ${isFirst ? 'disabled' : ''}>
+              &larr; Previous step
+            </button>
+            <div style="font-size:12px; color:var(--muted);">
+              Changes automatically sync across workflow steps
+            </div>
+            <button type="button" class="btn btn-primary" id="nextStepBtn" ${isLast ? 'disabled' : ''}>
+              Next step &rarr;
+            </button>
+          </div>
+        `;
+      }
+
+      function renderStepScope() {
+        const subCategories = ['Sub-category 1 (Sample)', 'Sub-category 2 (Sample)', 'Sub-category 3 (Sample)', 'Other'];
+        const isCompCategory = state.scope.keyCompetitorsMode === 'category';
+        const isCompFranchise = state.scope.keyCompetitorsMode === 'franchise';
+        const totalBudgetNum = parseBudgetNumber(state.scope.totalMediaBudget);
+        const isPctMode = state.scope.budgetSplitMode === 'percent';
+        const totalAllocated = getTotalAllocatedBudget();
+        const totalAllocatedPct = getTotalAllocatedPct();
+        const isOverBudget = isPctMode
+          ? totalAllocatedPct > 100
+          : (totalBudgetNum !== null && totalAllocated > totalBudgetNum);
+        const reminderText = formatBudgetReminder(totalBudgetNum, totalAllocated);
+
+        const franchisesHtml = state.franchises.map((f, fIdx) => {
+          const hasSubCat = Boolean(f.subCategory);
+          const subCatOptions = subCategories.map(sc => `
+            <option value="${esc(sc)}" ${f.subCategory === sc ? 'selected' : ''}>${esc(sc)}</option>
+          `).join('');
+          const franReminder = isPctMode
+            ? formatPctReminder(f.mediaBudgetPct, totalBudgetNum, totalAllocatedPct)
+            : reminderText;
+
+          const productsHtml = f.products.map((p, pIdx) => `
+            <div class="product-item">
+              <span class="rank-badge" title="Priority #${pIdx + 1}">#${pIdx + 1}</span>
+              <input
+                type="text"
+                class="input"
+                value="${esc(p.name)}"
+                aria-label="${esc(f.name || 'Franchise')} product priority ${pIdx + 1}"
+                data-prod-name="${f.id}:${p.id}"
+                placeholder="Product ${pIdx + 1} name..."
+              />
+              <select
+                class="select prod-tier-select"
+                aria-label="${esc(f.name || 'Franchise')} product ${pIdx + 1} classification"
+                data-prod-tier="${f.id}:${p.id}"
+              >
+                <option value="" ${!p.tier ? 'selected' : ''}>Type...</option>
+                <option value="Hero" ${p.tier === 'Hero' ? 'selected' : ''}>Hero</option>
+                <option value="Core" ${p.tier === 'Core' ? 'selected' : ''}>Core</option>
+                <option value="New" ${p.tier === 'New' ? 'selected' : ''}>New</option>
+              </select>
+              <div class="rank-controls">
+                <button
+                  type="button"
+                  class="rank-btn"
+                  title="Move up (higher priority)"
+                  aria-label="Move product up in priority"
+                  data-prod-move="${f.id}:${pIdx}:-1"
+                  ${pIdx === 0 ? 'disabled' : ''}
+                >&uarr;</button>
+                <button
+                  type="button"
+                  class="rank-btn"
+                  title="Move down (lower priority)"
+                  aria-label="Move product down in priority"
+                  data-prod-move="${f.id}:${pIdx}:1"
+                  ${pIdx === f.products.length - 1 ? 'disabled' : ''}
+                >&darr;</button>
+              </div>
+              ${f.products.length > 1 ? `
+                <button
+                  type="button"
+                  class="btn btn-ghost-danger"
+                  style="padding:3px 8px; font-size:12px;"
+                  aria-label="Remove product"
+                  data-remove-prod="${f.id}:${p.id}"
+                >&times;</button>
+              ` : ''}
+            </div>
+          `).join('');
+
+          return `
+            <div class="scope-fran-row">
+              <div class="scope-fran-box">
+                <div class="scope-fran-box-head">
+                  <label class="field-label" for="scope-subcat-${f.id}" style="color:var(--fran-ink);">Sub category <span class="req-star">*</span></label>
+                  ${state.franchises.length > 1 ? `
+                    <button type="button" class="btn btn-ghost-danger" data-remove-fran="${f.id}">Remove</button>
+                  ` : ''}
+                </div>
+                <select class="select" id="scope-subcat-${f.id}" data-fran-subcat="${f.id}">
+                  <option value="">Select sub-category...</option>
+                  ${subCatOptions}
+                </select>
+
+                <label class="field-label" for="scope-fran-${f.id}" style="color:var(--fran-ink); margin-top:4px;">Franchise ${fIdx + 1}</label>
+                <input
+                  type="text"
+                  id="scope-fran-${f.id}"
+                  class="input"
+                  style="font-weight:600; border-color:rgba(239, 68, 68, 0.55);"
+                  value="${esc(f.name)}"
+                  data-fran-name="${f.id}"
+                  placeholder="Franchise name..."
+                  ${hasSubCat ? '' : 'disabled'}
+                />
+                ${hasSubCat ? '' : '<div class="field-hint">Select a sub-category first before inputting franchise.</div>'}
+
+                ${isCompFranchise ? `
+                  <label class="field-label" for="scope-fran-comp-${f.id}" style="color:var(--fran-ink); margin-top:4px;">Key competitors</label>
+                  <input
+                    type="text"
+                    id="scope-fran-comp-${f.id}"
+                    class="input"
+                    value="${esc(f.keyCompetitors)}"
+                    data-fran-comp="${f.id}"
+                    placeholder="Key competitors for ${esc(f.name || `Franchise ${fIdx + 1}`)}..."
+                  />
+                ` : ''}
+
+                <label class="field-label" for="scope-fran-budget-${f.id}" style="color:var(--fran-ink); margin-top:4px;">
+                  Franchise media budget ${isPctMode ? '(%)' : '(amount)'}
+                </label>
+                ${isPctMode ? `
+                  <div class="pct-input-wrap">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="any"
+                      id="scope-fran-budget-${f.id}"
+                      class="input"
+                      value="${esc(f.mediaBudgetPct)}"
+                      data-fran-budget-pct="${f.id}"
+                      placeholder="0"
+                      aria-invalid="${isOverBudget ? 'true' : 'false'}"
+                    />
+                    <span class="pct-suffix">%</span>
+                  </div>
+                ` : `
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    id="scope-fran-budget-${f.id}"
+                    class="input"
+                    value="${esc(f.mediaBudget)}"
+                    data-fran-budget="${f.id}"
+                    placeholder="Enter amount..."
+                    aria-invalid="${isOverBudget ? 'true' : 'false'}"
+                  />
+                `}
+                <div class="field-hint" id="fran-budget-calc-${f.id}">${esc(franReminder)}</div>
+              </div>
+
+              <div class="products-col">
+                <div class="products-col-head">
+                  <span class="field-label" style="color:var(--fran-ink);">Products (ranked by priority)</span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    style="font-size:12px; padding:4px 10px;"
+                    data-add-prod="${f.id}"
+                  >+ Add product</button>
+                </div>
+                <div class="products-list">
+                  ${productsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">1. Brief scope</h2>
+              <p class="step-desc">Define brief metadata, strategic intent, franchises with priority-ranked products, and brand information.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <section class="block block-cat" aria-label="Category / information">
+              <div class="block-header">
+                <h3 class="block-title">Category / information</h3>
+              </div>
+              <div class="subgrid-3">
+                <div class="subcard">
+                  <label class="field-label" for="scope-brief-name">Brief name</label>
+                  <input type="text" class="input" id="scope-brief-name" data-scope-field="briefName" value="${esc(state.scope.briefName)}" placeholder="Enter brief name..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-period">Briefing period</label>
+                  <input type="text" class="input" id="scope-period" data-scope-field="briefingPeriod" value="${esc(state.scope.briefingPeriod)}" placeholder="Enter briefing period..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-market">Market</label>
+                  <input type="text" class="input" id="scope-market" data-scope-field="market" value="${esc(state.scope.market)}" placeholder="Enter market..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-division">Division</label>
+                  <input type="text" class="input" id="scope-division" data-scope-field="division" value="${esc(state.scope.division)}" placeholder="Enter division..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-brand">Brand</label>
+                  <input type="text" class="input" id="scope-brand" data-scope-field="brand" value="${esc(state.scope.brand)}" placeholder="Enter brand..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-category">Category</label>
+                  <input type="text" class="input" id="scope-category" data-scope-field="category" value="${esc(state.scope.category)}" placeholder="Enter category..." />
+                </div>
+              </div>
+
+              <div class="competitors-mode-bar">
+                <span class="field-label" style="color:var(--cat-ink);">Key competitors: choose where to specify</span>
+                <div class="competitors-mode-actions" role="group" aria-label="Key competitors input mode">
+                  <button type="button" class="mode-pill-btn" data-comp-mode="category" aria-pressed="${isCompCategory}">
+                    Category level (all franchises)
+                  </button>
+                  <button type="button" class="mode-pill-btn" data-comp-mode="franchise" aria-pressed="${isCompFranchise}">
+                    Separate per franchise
+                  </button>
+                </div>
+              </div>
+
+              ${isCompCategory ? `
+                <div class="subcard" style="margin-top:12px;">
+                  <label class="field-label" for="scope-competitors">Key competitors (applies to all franchises)</label>
+                  <input type="text" class="input" id="scope-competitors" data-scope-field="keyCompetitors" value="${esc(state.scope.keyCompetitors)}" placeholder="Enter key competitors for all franchises..." />
+                </div>
+              ` : ''}
+            </section>
+
+            <section class="block block-intent" aria-label="Strategic intent">
+              <div class="block-header">
+                <h3 class="block-title">Strategic intent</h3>
+              </div>
+              <div class="subgrid-3">
+                <div class="subcard">
+                  <label class="field-label" for="scope-budget">Estimated total media budget</label>
+                  <input type="text" class="input" id="scope-budget" data-scope-field="totalMediaBudget" value="${esc(state.scope.totalMediaBudget)}" placeholder="Enter total media budget..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-phasing">Budget phasing</label>
+                  <input type="text" class="input" id="scope-phasing" data-scope-field="budgetPhasing" value="${esc(state.scope.budgetPhasing)}" placeholder="Enter budget phasing..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-ratio">Awareness / transactional ratio</label>
+                  <input type="text" class="input" id="scope-ratio" data-scope-field="awarenessTransactionalRatio" value="${esc(state.scope.awarenessTransactionalRatio)}" placeholder="Enter ratio..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-biz-obj">Business objective</label>
+                  <input type="text" class="input" id="scope-biz-obj" data-scope-field="businessObjective" value="${esc(state.scope.businessObjective)}" placeholder="Enter business objective..." />
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="scope-mkt-obj">Marketing objective</label>
+                  <input type="text" class="input" id="scope-mkt-obj" data-scope-field="marketingObjective" value="${esc(state.scope.marketingObjective)}" placeholder="Enter marketing objective..." />
+                </div>
+              </div>
+            </section>
+
+            <section class="block block-cat" aria-label="Franchises and priority-ranked products">
+              <div class="block-header">
+                <h3 class="block-title">Franchises &amp; Priority-Ranked Products</h3>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                  <div class="split-toggle" role="group" aria-label="Franchise budget split mode">
+                    <button type="button" data-split-mode="amount" aria-pressed="${!isPctMode}">Exact amount</button>
+                    <button type="button" data-split-mode="percent" aria-pressed="${isPctMode}">Percentage (%)</button>
+                  </div>
+                  <span class="budget-summary-pill ${isOverBudget ? 'is-over' : ''}" id="budgetAllocationSummary">
+                    ${isPctMode
+                      ? `Allocated: ${Number(totalAllocatedPct.toFixed(2))}% / 100%`
+                      : (totalBudgetNum !== null
+                        ? `Allocated: ${totalAllocated.toLocaleString()} / ${totalBudgetNum.toLocaleString()}`
+                        : `Allocated: ${totalAllocated.toLocaleString()}`)}
+                  </span>
+                  <button type="button" class="btn btn-secondary" id="addFranchiseBtn">+ Add Franchise</button>
+                </div>
+              </div>
+              <div id="budgetErrorBanner" class="budget-error-banner" style="margin-bottom:12px; display:${isOverBudget ? 'block' : 'none'};" role="alert">
+                ${isPctMode
+                  ? `Total franchise media budget (${Number(totalAllocatedPct.toFixed(2))}%) cannot exceed 100%.`
+                  : `Total franchise media budget (${totalAllocated.toLocaleString()}) cannot exceed Total media budget (${totalBudgetNum ? totalBudgetNum.toLocaleString() : ''}).`}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                ${franchisesHtml}
+              </div>
+            </section>
+
+            <section class="block-brand-info" aria-label="Brand information">
+              <button type="button" class="collapse-btn" id="toggleBrandInfoBtn" aria-expanded="${state.brandInfoOpen}">
+                <span>Brand information</span>
+                <span aria-hidden="true">${state.brandInfoOpen ? '\u25B4' : '\u25BE'}</span>
+              </button>
+              ${state.brandInfoOpen ? `
+                <div class="subgrid-3" style="margin-top:14px;">
+                  <div>
+                    <label class="field-label" for="brand-date">Date issued<span class="req-star">*</span></label>
+                    <input type="date" class="input" id="brand-date" data-brand-field="dateIssued" value="${esc(state.brandInfo.dateIssued)}" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="brand-mkt-lead">Marketing lead<span class="req-star">*</span></label>
+                    <input type="text" class="input" id="brand-mkt-lead" data-brand-field="marketingLead" value="${esc(state.brandInfo.marketingLead)}" placeholder="Enter marketing lead..." />
+                  </div>
+                  <div>
+                    <label class="field-label" for="brand-media-lead">Media lead<span class="req-star">*</span></label>
+                    <input type="text" class="input" id="brand-media-lead" data-brand-field="mediaLead" value="${esc(state.brandInfo.mediaLead)}" placeholder="Enter media lead..." />
+                  </div>
+                  <div>
+                    <label class="field-label" for="brand-ddx-lead">DDX lead<span class="req-star">*</span></label>
+                    <input type="text" class="input" id="brand-ddx-lead" data-brand-field="ddxLead" value="${esc(state.brandInfo.ddxLead)}" placeholder="Enter DDX lead..." />
+                  </div>
+                  <div>
+                    <label class="field-label" for="brand-ai-lead">A&amp;I lead<span class="req-star">*</span></label>
+                    <input type="text" class="input" id="brand-ai-lead" data-brand-field="aiLead" value="${esc(state.brandInfo.aiLead)}" placeholder="Enter A&amp;I lead..." />
+                  </div>
+                </div>
+              ` : ''}
+            </section>
+          </div>
+          ${renderFooter()}
+        `;
+      }
+
+      function renderStepAnnual() {
+        const isCompCategory = state.scope.keyCompetitorsMode === 'category';
+        const isCompFranchise = state.scope.keyCompetitorsMode === 'franchise';
+
+        if (state.activeAnnualTabIndex >= state.franchises.length) {
+          state.activeAnnualTabIndex = 0;
+        }
+        const activeFranchise = state.franchises[state.activeAnnualTabIndex];
+
+        const tabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = idx === state.activeAnnualTabIndex;
+          return `
+            <button
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-annual-tab="${idx}"
+            >
+              ${esc(f.name || `Franchise #${idx + 1}`)} information
+            </button>
+          `;
+        }).join('');
+
+        const rankedProducts = activeFranchise.products
+          .map((p, pIdx) => {
+            if (!p.name.trim()) return null;
+            return `#${pIdx + 1} ${p.name.trim()}${p.tier ? ` (${p.tier})` : ''}`;
+          })
+          .filter(Boolean);
+        const productSummary = rankedProducts.length
+          ? `<div style="font-size:12px; color:var(--fran-ink); font-weight:500;">Products: ${esc(rankedProducts.join(' \u2022 '))}</div>`
+          : '';
+
+        const activeFranchiseHtml = `
+          <div class="tabs-bar" role="tablist" aria-label="Franchise annual strategy tabs">
+            ${tabsHtml}
+          </div>
+
+          <section class="block block-fran" role="tabpanel" aria-label="${esc(activeFranchise.name)} information">
+            <div class="block-header">
+              <div>
+                <h3 class="block-title">${esc(activeFranchise.name || `Franchise #${state.activeAnnualTabIndex + 1}`)} information</h3>
+                ${productSummary}
+              </div>
+              <div class="agentic-toggle-wrap">
+                <span class="agentic-label">Agentic mode (activated separately)</span>
+                <div class="agentic-segmented" role="group" aria-label="Agentic mode for ${esc(activeFranchise.name || 'franchise')}">
+                  <button type="button" class="is-yes" data-agentic-toggle="2:${activeFranchise.id}:yes" aria-pressed="${Boolean(activeFranchise.agenticStep2)}">Yes</button>
+                  <button type="button" class="is-no" data-agentic-toggle="2:${activeFranchise.id}:no" aria-pressed="${!activeFranchise.agenticStep2}">No</button>
+                </div>
+              </div>
+            </div>
+            <div class="${isCompFranchise ? 'subgrid-4' : 'subgrid-3'}">
+              <div class="subcard">
+                <label class="field-label" id="lbl-fran-existing-${activeFranchise.id}">Franchise / product existing business impact</label>
+                <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-existing-${activeFranchise.id}" id="fran-existing-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:existingImpact" data-placeholder="Enter existing business impact...">${activeFranchise.existingImpact}</div>
+              </div>
+              <div class="subcard">
+                <label class="field-label" id="lbl-fran-desired-${activeFranchise.id}">Franchise / Product desired business impact</label>
+                <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-desired-${activeFranchise.id}" id="fran-desired-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:desiredImpact" data-placeholder="Enter desired business impact...">${activeFranchise.desiredImpact}</div>
+              </div>
+              <div class="subcard">
+                <label class="field-label" id="lbl-fran-barriers-${activeFranchise.id}">Barriers to perception &amp; potential change</label>
+                <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-barriers-${activeFranchise.id}" id="fran-barriers-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:barriers" data-placeholder="Enter barriers &amp; potential change...">${activeFranchise.barriers}</div>
+              </div>
+              <div class="subcard">
+                <label class="field-label" id="lbl-fran-conflicts-${activeFranchise.id}">In-brand portfolio conflicts</label>
+                <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-conflicts-${activeFranchise.id}" id="fran-conflicts-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:portfolioConflicts" data-placeholder="Enter in-brand portfolio conflicts...">${activeFranchise.portfolioConflicts}</div>
+              </div>
+              ${isCompFranchise ? `
+                <div class="subcard">
+                  <label class="field-label" id="lbl-fran-comp-perf-${activeFranchise.id}">Competitors performance</label>
+                  <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-comp-perf-${activeFranchise.id}" id="fran-comp-perf-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:competitorsPerformance" data-placeholder="Enter competitors performance for ${esc(activeFranchise.name || `Franchise #${state.activeAnnualTabIndex + 1}`)}...">${activeFranchise.competitorsPerformance}</div>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">2. Annual strategy</h2>
+              <p class="step-desc">Define category context and strategic impact for each franchise created in Brief Scope.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <section class="block block-cat" aria-label="Category information">
+              <div class="block-header">
+                <h3 class="block-title">Category information</h3>
+              </div>
+              <div class="discussion-banner" style="margin-bottom:12px;">
+                <div class="discussion-text">
+                  <span class="badge-discussion">For Discussion</span>
+                  Agentic mode is run simultaneously with documents extraction.
+                </div>
+              </div>
+              <div class="subgrid-4">
+                <div class="subcard">
+                  <label class="field-label" for="cat-challenge">Brand challenge</label>
+                  <textarea class="textarea" id="cat-challenge" data-cat-field="brandChallenge" placeholder="Enter brand challenge...">${esc(state.category.brandChallenge)}</textarea>
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="cat-changed">What has changed since last year</label>
+                  <textarea class="textarea" id="cat-changed" data-cat-field="changedSinceLastYear" placeholder="Enter key changes...">${esc(state.category.changedSinceLastYear)}</textarea>
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="cat-context">Brand context</label>
+                  <textarea class="textarea" id="cat-context" data-cat-field="brandContext" placeholder="Enter brand context...">${esc(state.category.brandContext)}</textarea>
+                </div>
+                <div class="subcard">
+                  <label class="field-label" for="cat-equity">Brand equity analysis</label>
+                  <textarea class="textarea" id="cat-equity" data-cat-field="brandEquityAnalysis" placeholder="Enter brand equity analysis...">${esc(state.category.brandEquityAnalysis)}</textarea>
+                </div>
+                ${isCompCategory ? `
+                  <div class="subcard">
+                    <label class="field-label" for="cat-comp-perf">Competitors performance</label>
+                    <textarea class="textarea" id="cat-comp-perf" data-cat-field="competitorsPerformance" placeholder="Enter competitors performance (applies to all franchises)...">${esc(state.category.competitorsPerformance)}</textarea>
+                  </div>
+                ` : ''}
+              </div>
+              ${!isCompCategory && !isCompFranchise ? `
+                <div style="margin-top:12px; font-size:12px; color:var(--cat-ink);">
+                  <strong>Competitors performance:</strong> Select <em>Category level</em> or <em>Separate per franchise</em> for Key competitors in Step 1 (Brief scope) to display this field in the matching section.
+                </div>
+              ` : ''}
+            </section>
+
+            ${activeFranchiseHtml}
+          </div>
+          ${renderFooter()}
+        `;
+      }
+
+      function renderSuggestedModal(activeFranchise) {
+        if (!state.suggestedModalOpen) return '';
+        const cohort = SUGGESTED_COHORTS[state.suggestedCohortIndex];
+        const total = SUGGESTED_COHORTS.length;
+        const franName = activeFranchise.name.trim() || 'Franchise';
+        const existingAud = state.audiences.find(a => a.cohortId === cohort.id);
+        const isAlreadyLinked = existingAud && existingAud.links.some(l => l.franchiseId === activeFranchise.id);
+
+        const passionHtml = cohort.passionPoints.map(p => `<span class="cohort-tag">${esc(p)}</span>`).join('');
+        const advocacyHtml = cohort.advocacyDrivers.map(d => `<span class="cohort-tag">${esc(d)}</span>`).join('');
+
+        return `
+          <div class="modal-backdrop" id="suggestedModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="suggestedModalTitle">
+            <div class="modal-card">
+              <div class="modal-head">
+                <div>
+                  <h3 class="modal-title" id="suggestedModalTitle">Suggested Audience Cohorts</h3>
+                  <p class="modal-subtitle">Select cohorts to add to your audience profile. Each cohort is backed by GWI audience data.</p>
+                </div>
+                <button type="button" class="modal-close" id="closeSuggestedModalBtn" aria-label="Close modal">&times;</button>
+              </div>
+
+              <div class="modal-body">
+                <div class="cohort-grid">
+                  <div>
+                    <div class="cohort-name-row">
+                      <h4 class="cohort-name">${esc(cohort.name)}</h4>
+                      <span class="cohort-demo-pill">${esc(cohort.demographicTag)}</span>
+                      ${cohort.isSample ? '<span class="cohort-sample-badge">Sample Cohort</span>' : ''}
+                    </div>
+                    <p class="cohort-desc">${esc(cohort.description)}</p>
+
+                    <div class="cohort-section-label">Why this fits</div>
+                    <p class="cohort-text">${esc(cohort.whyThisFits)}</p>
+
+                    <div class="cohort-section-label">Passion points</div>
+                    <div class="cohort-tags">${passionHtml}</div>
+
+                    <div class="cohort-section-label">Advocacy drivers</div>
+                    <div class="cohort-tags">${advocacyHtml}</div>
+                  </div>
+
+                  <div class="cohort-col-right">
+                    <div class="cohort-section-label" style="margin-top:0;">Demographics</div>
+                    <p class="cohort-text">${esc(cohort.demographics)}</p>
+
+                    <div class="cohort-section-label">Mindset &amp; behaviors</div>
+                    <p class="cohort-text">${esc(cohort.mindsetAndBehaviors)}</p>
+
+                    <div class="cohort-section-label">Discovery methods</div>
+                    <p class="cohort-text">${esc(cohort.discoveryMethods)}</p>
+
+                    <div class="cohort-section-label">Preferred retailers</div>
+                    <p class="cohort-text">${esc(cohort.preferredRetailers)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button
+                  type="button"
+                  class="btn ${isAlreadyLinked ? 'btn-secondary' : 'btn-primary'}"
+                  id="linkCohortToFranchiseBtn"
+                  data-cohort-id="${cohort.id}"
+                >
+                  ${isAlreadyLinked ? `\u2713 Linked to ${esc(franName)}` : `+ Link to ${esc(franName)}`}
+                </button>
+
+                <div class="pager" aria-label="Browse suggested cohorts">
+                  <button
+                    type="button"
+                    class="pager-btn"
+                    id="prevCohortBtn"
+                    aria-label="Previous cohort"
+                    ${state.suggestedCohortIndex === 0 ? 'disabled' : ''}
+                  >&lsaquo;</button>
+                  <span>${state.suggestedCohortIndex + 1} of ${total}</span>
+                  <button
+                    type="button"
+                    class="pager-btn"
+                    id="nextCohortBtn"
+                    aria-label="Next cohort"
+                    ${state.suggestedCohortIndex === total - 1 ? 'disabled' : ''}
+                  >&rsaquo;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStepProfile() {
+        const isRecap = state.activeProfileTabIndex === 'recap';
+        if (!isRecap && state.activeProfileTabIndex >= state.franchises.length) {
+          state.activeProfileTabIndex = 0;
+        }
+        const activeFranchise = isRecap ? state.franchises[0] : state.franchises[state.activeProfileTabIndex];
+        const franName = activeFranchise.name.trim() || `Franchise #${(isRecap ? 0 : state.activeProfileTabIndex) + 1}`;
+
+        const tabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = !isRecap && idx === state.activeProfileTabIndex;
+          const count = state.audiences.filter(a => a.links.some(l => l.franchiseId === f.id)).length;
+          return `
+            <button
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-profile-tab="${idx}"
+            >
+              ${esc(f.name || `Franchise #${idx + 1}`)}${count ? ` (${count})` : ''}
+            </button>
+          `;
+        }).join('') + `
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="${isRecap}"
+            data-profile-tab="recap"
+            style="margin-left:auto;"
+          >
+            Recap (${state.audiences.length})
+          </button>
+        `;
+
+        let panelHtml = '';
+
+        if (isRecap) {
+          const recapCardsHtml = state.audiences.length ? state.audiences.map((aud, idx) => {
+            const linksHtml = aud.links.map(lnk => {
+              const objOptions = OBJECTIVE_OPTIONS.map(opt => `
+                <option value="${esc(opt)}" ${lnk.objective === opt ? 'selected' : ''}>${esc(opt)}</option>
+              `).join('');
+              return `
+                <div class="recap-link-row">
+                  <div style="font-size:13px; font-weight:700; color:var(--fran-ink);">
+                    ${esc(getFranchiseName(lnk.franchiseId))}
+                  </div>
+                  <select class="select" aria-label="Objective for ${esc(getFranchiseName(lnk.franchiseId))}" data-profile-obj="${aud.id}:${lnk.franchiseId}">
+                    <option value="">Select objective...</option>
+                    ${objOptions}
+                  </select>
+                  <button type="button" class="btn btn-ghost-danger" data-unlink-aud="${aud.id}:${lnk.franchiseId}">Unlink</button>
+                </div>
+              `;
+            }).join('');
+
+            const unlinkedFranchises = state.franchises.filter(f => !aud.links.some(l => l.franchiseId === f.id));
+            const addLinkHtml = unlinkedFranchises.length ? `
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px;">
+                <select class="select" style="max-width:240px;" id="recap-add-fran-${aud.id}" aria-label="Select franchise to link">
+                  <option value="">+ Link to another franchise...</option>
+                  ${unlinkedFranchises.map(f => `<option value="${f.id}">${esc(f.name || 'Unnamed Franchise')}</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-secondary" style="font-size:12px; padding:6px 12px;" data-recap-add-link="${aud.id}">Link</button>
+              </div>
+            ` : '';
+
+            return `
+              <section class="block block-aud" aria-label="${esc(aud.name || `Audience #${idx + 1}`)} recap">
+                <div class="block-header">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                    <h3 class="block-title">${esc(aud.name || `Audience #${idx + 1}`)}</h3>
+                    ${aud.demographicTag ? `<span class="cohort-demo-pill">${esc(aud.demographicTag)}</span>` : ''}
+                  </div>
+                  <span class="pill" style="background:var(--aud-card); color:var(--aud-ink); border-color:var(--aud-border);">
+                    Linked to ${aud.links.length} franchise${aud.links.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+                  <div class="subcard">
+                    <label class="field-label" for="recap-name-${aud.id}">Name</label>
+                    <input type="text" class="input" id="recap-name-${aud.id}" data-aud-field="${aud.id}:name" value="${esc(aud.name)}" placeholder="Audience name..." />
+                  </div>
+                  <div class="subcard">
+                    <label class="field-label" for="recap-desc-${aud.id}">Description</label>
+                    <input type="text" class="input" id="recap-desc-${aud.id}" data-aud-field="${aud.id}:description" value="${esc(aud.description)}" placeholder="Audience description..." />
+                  </div>
+                </div>
+
+                <div class="recap-links-list">
+                  ${linksHtml}
+                </div>
+                ${addLinkHtml}
+              </section>
+            `;
+          }).join('') : `
+            <div class="empty-state">
+              No audiences have been selected yet. Switch to a franchise tab and click <strong>View suggested audience</strong> to link audiences.
+            </div>
+          `;
+
+          panelHtml = `
+            <div class="block block-fran" role="tabpanel" aria-label="Selected audiences recap">
+              <div class="block-header">
+                <h3 class="block-title">Selected Audiences — Recap</h3>
+                <span style="font-size:12px; color:var(--fran-ink); font-weight:500;">Modify linked franchises or objectives directly below</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                ${recapCardsHtml}
+              </div>
+            </div>
+          `;
+        } else {
+          const linkedAudiences = state.audiences
+            .map(aud => {
+              const link = aud.links.find(l => l.franchiseId === activeFranchise.id);
+              return link ? { aud, link } : null;
+            })
+            .filter(Boolean);
+
+          const socioHtml = SOCIO_VISION_OPTIONS.map(seg => {
+            const isChecked = activeFranchise.socioVisionSegments.includes(seg);
+            return `
+              <label class="socio-chip ${isChecked ? 'is-selected' : ''}">
+                <input
+                  type="checkbox"
+                  value="${esc(seg)}"
+                  data-socio-toggle="${activeFranchise.id}"
+                  ${isChecked ? 'checked' : ''}
+                />
+                <span>${esc(seg)}</span>
+              </label>
+            `;
+          }).join('');
+
+          const cardsHtml = linkedAudiences.length ? linkedAudiences.map(({ aud, link }) => {
+            const objOptions = OBJECTIVE_OPTIONS.map(opt => `
+              <option value="${esc(opt)}" ${link.objective === opt ? 'selected' : ''}>${esc(opt)}</option>
+            `).join('');
+
+            const otherFranchises = aud.links
+              .filter(l => l.franchiseId !== activeFranchise.id)
+              .map(l => getFranchiseName(l.franchiseId));
+
+            return `
+              <section class="block block-aud" aria-label="${esc(aud.name || 'Audience')}">
+                <div class="block-header">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                    <h3 class="block-title">${esc(aud.name || 'Custom Audience')}</h3>
+                    ${aud.demographicTag ? `<span class="cohort-demo-pill">${esc(aud.demographicTag)}</span>` : ''}
+                    ${otherFranchises.length ? `<span class="pill">Also linked to: ${esc(otherFranchises.join(', '))}</span>` : ''}
+                  </div>
+                  <button type="button" class="btn btn-ghost-danger" data-unlink-aud="${aud.id}:${activeFranchise.id}">Unlink</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                  <div class="subcard">
+                    <label class="field-label" for="prof-obj-${aud.id}-${activeFranchise.id}">Objective</label>
+                    <select class="select" id="prof-obj-${aud.id}-${activeFranchise.id}" data-profile-obj="${aud.id}:${activeFranchise.id}">
+                      <option value="">Select objective...</option>
+                      ${objOptions}
+                    </select>
+                  </div>
+
+                  <div class="subcard">
+                    <label class="field-label" for="prof-name-${aud.id}-${activeFranchise.id}">Name</label>
+                    <input type="text" class="input" id="prof-name-${aud.id}-${activeFranchise.id}" data-aud-field="${aud.id}:name" value="${esc(aud.name)}" placeholder="Audience name..." />
+                  </div>
+
+                  <div class="subcard" style="grid-column: 1 / -1;">
+                    <label class="field-label" for="prof-desc-${aud.id}-${activeFranchise.id}">Description</label>
+                    <textarea class="textarea" id="prof-desc-${aud.id}-${activeFranchise.id}" data-aud-field="${aud.id}:description" placeholder="Audience description...">${esc(aud.description)}</textarea>
+                  </div>
+                </div>
+              </section>
+            `;
+          }).join('') : `
+            <div class="empty-state">
+              No audiences linked to <strong>${esc(franName)}</strong> yet. Click <strong>View suggested audience</strong> to browse audience ID cards and link them to this franchise.
+            </div>
+          `;
+
+          panelHtml = `
+            <div class="block block-fran" role="tabpanel" aria-label="${esc(franName)} audience profile">
+              <div class="block-header">
+                <h3 class="block-title">${esc(franName)} — Linked Audiences</h3>
+                <button type="button" class="btn btn-primary" id="openSuggestedModalBtn">
+                  View suggested audience
+                </button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                ${cardsHtml}
+
+                <section class="block block-aud" aria-label="SocioVision segments">
+                  <div class="block-header">
+                    <div>
+                      <h3 class="block-title">SocioVision segments</h3>
+                      <div style="font-size:12px; color:var(--aud-ink);">Select the segments this campaign targets.</div>
+                    </div>
+                    <span style="font-size:12px; color:var(--aud-ink); font-weight:600;">
+                      ${activeFranchise.socioVisionSegments.filter(s => s !== 'None').length} selected for ${esc(franName)}
+                    </span>
+                  </div>
+                  <div class="socio-grid">
+                    ${socioHtml}
+                  </div>
+                </section>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">3. Audience profile</h2>
+              <p class="step-desc">Select audiences and socio vision segments franchise by franchise, or review and edit all selected audiences in the Recap tab.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="tabs-bar" role="tablist" aria-label="Franchise audience profile tabs">
+              ${tabsHtml}
+            </div>
+            ${panelHtml}
+          </div>
+          ${renderFooter()}
+          ${isRecap ? '' : renderSuggestedModal(activeFranchise)}
+        `;
+      }
+
+      function renderStepStrategy() {
+        if (state.activeStrategyTabIndex >= state.franchises.length) {
+          state.activeStrategyTabIndex = 0;
+        }
+        const activeFranchise = state.franchises[state.activeStrategyTabIndex];
+        const franName = activeFranchise.name.trim() || `Franchise #${state.activeStrategyTabIndex + 1}`;
+
+        const tabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = idx === state.activeStrategyTabIndex;
+          const count = state.audiences.filter(a => a.links.some(l => l.franchiseId === f.id)).length;
+          return `
+            <button
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-strategy-tab="${idx}"
+            >
+              ${esc(f.name || `Franchise #${idx + 1}`)}${count ? ` (${count})` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const linkedAudiences = state.audiences
+          .map(aud => {
+            const link = aud.links.find(l => l.franchiseId === activeFranchise.id);
+            return link ? { aud, link } : null;
+          })
+          .filter(Boolean);
+
+        const cardsHtml = linkedAudiences.length ? linkedAudiences.map(({ aud, link }, idx) => {
+          const displayTitle = aud.name.trim() || `Audience #${idx + 1}`;
+          const objPill = link.objective
+            ? `<span class="pill">Objective: ${esc(link.objective)}</span>`
+            : `<span class="pill">No objective selected</span>`;
+
+          return `
+            <section class="block block-aud" aria-label="${esc(displayTitle)} strategy">
+              <div class="block-header">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                  <h3 class="block-title">${esc(displayTitle)}</h3>
+                  ${aud.demographicTag ? `<span class="cohort-demo-pill">${esc(aud.demographicTag)}</span>` : ''}
+                </div>
+                <div class="context-pills">${objPill}</div>
+              </div>
+              <div class="subgrid-3">
+                <div class="subcard">
+                  <label class="field-label" id="lbl-strat-seg-${activeFranchise.id}-${aud.id}">Segment details</label>
+                  <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-seg-${activeFranchise.id}-${aud.id}" id="strat-seg-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:segmentDetails" data-placeholder="Enter segment details...">${aud.strategy.segmentDetails}</div>
+                </div>
+                <div class="subcard">
+                  <label class="field-label" id="lbl-strat-beh-${activeFranchise.id}-${aud.id}">Behaviors and motives</label>
+                  <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-beh-${activeFranchise.id}-${aud.id}" id="strat-beh-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:behaviorsAndMotives" data-placeholder="Enter behaviors and motives...">${aud.strategy.behaviorsAndMotives}</div>
+                </div>
+                <div class="subcard">
+                  <label class="field-label" id="lbl-strat-past-${activeFranchise.id}-${aud.id}">Past purchase behavior</label>
+                  <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-past-${activeFranchise.id}-${aud.id}" id="strat-past-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:pastPurchaseBehavior" data-placeholder="Enter past purchase behavior...">${aud.strategy.pastPurchaseBehavior}</div>
+                </div>
+              </div>
+            </section>
+          `;
+        }).join('') : `
+          <div class="empty-state">
+            No audiences linked to <strong>${esc(franName)}</strong> yet. Go back to <strong>Step 3 (Audience profile)</strong> and click <strong>View suggested audience</strong> to link audiences to this franchise.
+          </div>
+        `;
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">4. Audience strategy</h2>
+              <p class="step-desc">Deep dive into each audience linked to a franchise across the three strategic dimensions.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="tabs-bar" role="tablist" aria-label="Franchise audience strategy tabs">
+              ${tabsHtml}
+            </div>
+
+            <div class="block block-fran" role="tabpanel" aria-label="${esc(franName)} audience strategy">
+              <div class="block-header">
+                <h3 class="block-title">${esc(franName)} — Audience Strategy</h3>
+                <div class="agentic-toggle-wrap">
+                  <span class="agentic-label">Agentic mode (activated separately)</span>
+                  <div class="agentic-segmented" role="group" aria-label="Agentic mode for ${esc(franName)}">
+                    <button type="button" class="is-yes" data-agentic-toggle="4:${activeFranchise.id}:yes" aria-pressed="${Boolean(activeFranchise.agenticStep4)}">Yes</button>
+                    <button type="button" class="is-no" data-agentic-toggle="4:${activeFranchise.id}:no" aria-pressed="${!activeFranchise.agenticStep4}">No</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                ${cardsHtml}
+              </div>
+            </div>
+          </div>
+          ${renderFooter()}
+        `;
+      }
+
+      function renderStepGeneral() {
+        if (state.activeGeneralTabIndex >= state.franchises.length) {
+          state.activeGeneralTabIndex = 0;
+        }
+        const activeFranchise = state.franchises[state.activeGeneralTabIndex];
+
+        const tabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = idx === state.activeGeneralTabIndex;
+          return `
+            <button
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-gen-tab="${idx}"
+            >
+              ${esc(f.name || `Franchise #${idx + 1}`)} information
+            </button>
+          `;
+        }).join('');
+
+        const sections = [
+          {
+            title: 'Creative considerations',
+            fields: [
+              { key: 'creativePlatformDmi', label: 'Creative platform (DMI)' },
+              { key: 'creativePlatformLocalised', label: 'Creative platform (localised)' },
+              { key: 'advocacyFramework', label: 'Advocacy framework' },
+              { key: 'ambassadorTalents', label: 'Ambassador / talents' },
+              { key: 'broaderMarketingPlans', label: 'Broader marketing plans' }
+            ]
+          },
+          {
+            title: 'Planning guardrails',
+            fields: [
+              { key: 'betIqInsights', label: 'BetIQ / MMM / ROE insights' },
+              { key: 'existingContext', label: 'Existing context, data, information or insight' },
+              { key: 'mediaConsiderations', label: 'Media considerations' },
+              { key: 'onlineDestinations', label: 'Online destinations' },
+              { key: 'retailConsiderations', label: 'Retail considerations' },
+              { key: 'otherConsiderations', label: 'Other considerations' },
+              { key: 'measurementOfSuccess', label: 'Measurement of success' }
+            ]
+          },
+          {
+            title: 'What does innovation look like',
+            fields: [
+              { key: 'innovationAppetite', label: 'What is your appetite for innovation / test & learns?' },
+              { key: 'elementsToTest', label: 'Specific elements to test with this activation' },
+              { key: 'thinkDifferently', label: 'How could we think differently' }
+            ]
+          },
+          {
+            title: 'Time sensitivities',
+            fields: [
+              { key: 'productLaunchDate', label: 'Product launch date', type: 'date' },
+              { key: 'moments', label: 'Moments' },
+              { key: 'dtcAvailability', label: 'DTC availability' },
+              { key: 'retailersStock', label: 'Retailers that will stock' }
+            ]
+          }
+        ];
+
+        const sectionsHtml = sections.map(sec => {
+          const fieldsHtml = sec.fields.map(fld => `
+            <div class="subcard">
+              <label class="field-label" for="gen-${activeFranchise.id}-${fld.key}">${fld.label}</label>
+              ${fld.type === 'date' ? `
+                <input
+                  type="date"
+                  class="input"
+                  id="gen-${activeFranchise.id}-${fld.key}"
+                  data-gen-field="${activeFranchise.id}:${fld.key}"
+                  value="${esc(activeFranchise.general[fld.key])}"
+                />
+              ` : `
+                <textarea
+                  class="textarea"
+                  id="gen-${activeFranchise.id}-${fld.key}"
+                  data-gen-field="${activeFranchise.id}:${fld.key}"
+                  placeholder="Enter ${fld.label.toLowerCase()}..."
+                >${esc(activeFranchise.general[fld.key])}</textarea>
+              `}
+            </div>
+          `).join('');
+
+          return `
+            <div class="gen-subsection">
+              <h4 class="gen-subsection-title">${esc(sec.title)}</h4>
+              <div class="subgrid-general">
+                ${fieldsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">5. General info</h2>
+              <p class="step-desc">Each tab contains the same structured sub-sections, focused on one specific franchise from Brief Scope.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="tabs-bar" role="tablist" aria-label="Franchise general info tabs">
+              ${tabsHtml}
+            </div>
+
+            <section class="block block-fran" role="tabpanel" aria-label="${esc(activeFranchise.name)} general info">
+              <div class="block-header">
+                <h3 class="block-title">${esc(activeFranchise.name)} — General Info</h3>
+              </div>
+              <div class="discussion-banner" style="margin-bottom:14px;">
+                <div class="discussion-text">
+                  <span class="badge-discussion">For Discussion</span>
+                  Agentic mode is run simultaneously with documents extraction.
+                </div>
+              </div>
+              ${sectionsHtml}
+            </section>
+          </div>
+          ${renderFooter()}
+        `;
+      }
+
+      function bindStepEvents() {
+        function updateBudgetUI(blockedMessage) {
+          const isPctMode = state.scope.budgetSplitMode === 'percent';
+          const totalAllocated = getTotalAllocatedBudget();
+          const totalAllocatedPct = getTotalAllocatedPct();
+          const totalBudgetNum = parseBudgetNumber(state.scope.totalMediaBudget);
+          const over = isPctMode
+            ? totalAllocatedPct > 100
+            : (totalBudgetNum !== null && totalAllocated > totalBudgetNum);
+          const summaryEl = document.getElementById('budgetAllocationSummary');
+          const bannerEl = document.getElementById('budgetErrorBanner');
+          if (summaryEl) {
+            summaryEl.textContent = isPctMode
+              ? `Allocated: ${Number(totalAllocatedPct.toFixed(2))}% / 100%`
+              : (totalBudgetNum !== null
+                ? `Allocated: ${totalAllocated.toLocaleString()} / ${totalBudgetNum.toLocaleString()}`
+                : `Allocated: ${totalAllocated.toLocaleString()}`);
+            summaryEl.classList.toggle('is-over', over);
+          }
+          if (bannerEl) {
+            if (blockedMessage) {
+              bannerEl.style.display = 'block';
+              bannerEl.textContent = blockedMessage;
+            } else if (over) {
+              bannerEl.style.display = 'block';
+              bannerEl.textContent = isPctMode
+                ? `Total franchise media budget (${Number(totalAllocatedPct.toFixed(2))}%) cannot exceed 100%.`
+                : `Total franchise media budget (${totalAllocated.toLocaleString()}) cannot exceed Total media budget (${totalBudgetNum.toLocaleString()}).`;
+            } else {
+              bannerEl.style.display = 'none';
+            }
+          }
+          state.franchises.forEach(f => {
+            const inputEl = document.getElementById(`scope-fran-budget-${f.id}`);
+            if (inputEl && !blockedMessage) {
+              inputEl.setAttribute('aria-invalid', over ? 'true' : 'false');
+            }
+            const calcEl = document.getElementById(`fran-budget-calc-${f.id}`);
+            if (calcEl) {
+              calcEl.textContent = isPctMode
+                ? formatPctReminder(f.mediaBudgetPct, totalBudgetNum, totalAllocatedPct)
+                : formatBudgetReminder(totalBudgetNum, totalAllocated);
+            }
+          });
+        }
+
+        const prevBtn = document.getElementById('prevStepBtn');
+        const nextBtn = document.getElementById('nextStepBtn');
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            if (state.currentStep > 0) { state.currentStep--; render(); }
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            const isPctMode = state.scope.budgetSplitMode === 'percent';
+            const totalBudgetNum = parseBudgetNumber(state.scope.totalMediaBudget);
+            const over = isPctMode
+              ? getTotalAllocatedPct() > 100
+              : (totalBudgetNum !== null && getTotalAllocatedBudget() > totalBudgetNum);
+            if (state.currentStep === 0 && over) {
+              updateBudgetUI();
+              const bannerEl = document.getElementById('budgetErrorBanner');
+              if (bannerEl) bannerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              return;
+            }
+            if (state.currentStep < STEPS.length - 1) { state.currentStep++; render(); }
+          });
+        }
+
+        // Budget split mode toggle (Exact amount vs Percentage)
+        mainEl.querySelectorAll('[data-split-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scope.budgetSplitMode = btn.dataset.splitMode;
+            render();
+          });
+        });
+
+        // Scope inputs
+        mainEl.querySelectorAll('[data-scope-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            state.scope[e.target.dataset.scopeField] = e.target.value;
+            if (e.target.dataset.scopeField === 'totalMediaBudget') {
+              updateBudgetUI();
+            }
+          });
+        });
+
+        // Franchise media budget % inputs (blocks input if sum > 100%)
+        mainEl.querySelectorAll('[data-fran-budget-pct]').forEach(el => {
+          el.addEventListener('input', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.franBudgetPct);
+            if (!f) return;
+            const rawVal = e.target.value;
+            const parsedCand = parseFloat(rawVal);
+            const candPct = Number.isFinite(parsedCand) && parsedCand > 0 ? parsedCand : 0;
+            const otherTotalPct = state.franchises.reduce((sum, other) => {
+              if (other.id === f.id) return sum;
+              const v = parseFloat(other.mediaBudgetPct);
+              return sum + (Number.isFinite(v) && v > 0 ? v : 0);
+            }, 0);
+
+            if ((otherTotalPct + candPct) > 100) {
+              e.target.value = f.mediaBudgetPct;
+              e.target.setAttribute('aria-invalid', 'true');
+              updateBudgetUI(
+                `Input blocked: total franchise media budget (${Number((otherTotalPct + candPct).toFixed(2))}%) cannot exceed 100%.`
+              );
+              return;
+            }
+
+            f.mediaBudgetPct = rawVal;
+            e.target.setAttribute('aria-invalid', 'false');
+            updateBudgetUI();
+            renderProgressionBar();
+          });
+        });
+
+        // Franchise media budget amount inputs (blocks input if sum exceeds Total media budget)
+        mainEl.querySelectorAll('[data-fran-budget]').forEach(el => {
+          el.addEventListener('input', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.franBudget);
+            if (!f) return;
+            const totalBudgetNum = parseBudgetNumber(state.scope.totalMediaBudget);
+            const rawVal = e.target.value;
+            const parsedCand = parseFloat(rawVal);
+            const candAmount = Number.isFinite(parsedCand) && parsedCand > 0 ? parsedCand : 0;
+            const otherTotal = state.franchises.reduce((sum, other) => {
+              if (other.id === f.id) return sum;
+              const v = parseFloat(other.mediaBudget);
+              return sum + (Number.isFinite(v) && v > 0 ? v : 0);
+            }, 0);
+
+            if (totalBudgetNum !== null && (otherTotal + candAmount) > totalBudgetNum) {
+              e.target.value = f.mediaBudget;
+              e.target.setAttribute('aria-invalid', 'true');
+              updateBudgetUI(
+                `Input blocked: total franchise media budget (${(otherTotal + candAmount).toLocaleString()}) cannot exceed Total media budget (${totalBudgetNum.toLocaleString()}).`
+              );
+              return;
+            }
+
+            f.mediaBudget = rawVal;
+            e.target.setAttribute('aria-invalid', 'false');
+            updateBudgetUI();
+            renderProgressionBar();
+          });
+        });
+
+        // Key competitors mode toggle (Category-level vs Per-franchise)
+        mainEl.querySelectorAll('[data-comp-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.compMode;
+            state.scope.keyCompetitorsMode = state.scope.keyCompetitorsMode === mode ? null : mode;
+            render();
+          });
+        });
+
+        // Franchise sub-category gate & per-franchise key competitors
+        mainEl.querySelectorAll('[data-fran-subcat]').forEach(el => {
+          el.addEventListener('change', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.franSubcat);
+            if (f) {
+              f.subCategory = e.target.value;
+              render();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-fran-comp]').forEach(el => {
+          el.addEventListener('input', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.franComp);
+            if (f) f.keyCompetitors = e.target.value;
+          });
+        });
+
+        // Brand information collapse & inputs
+        const toggleBrandBtn = document.getElementById('toggleBrandInfoBtn');
+        if (toggleBrandBtn) {
+          toggleBrandBtn.addEventListener('click', () => {
+            state.brandInfoOpen = !state.brandInfoOpen;
+            render();
+          });
+        }
+
+        mainEl.querySelectorAll('[data-brand-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            state.brandInfo[e.target.dataset.brandField] = e.target.value;
+          });
+        });
+
+        // Product name, priority ranking, add & remove
+        mainEl.querySelectorAll('[data-prod-name]').forEach(el => {
+          el.addEventListener('input', e => {
+            const [fId, pId] = e.target.dataset.prodName.split(':');
+            const f = state.franchises.find(x => x.id === fId);
+            const p = f && f.products.find(x => x.id === pId);
+            if (p) p.name = e.target.value;
+          });
+        });
+
+        mainEl.querySelectorAll('[data-prod-tier]').forEach(el => {
+          el.addEventListener('change', e => {
+            const [fId, pId] = e.target.dataset.prodTier.split(':');
+            const f = state.franchises.find(x => x.id === fId);
+            const p = f && f.products.find(x => x.id === pId);
+            if (p) p.tier = e.target.value;
+          });
+        });
+
+        mainEl.querySelectorAll('[data-prod-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [fId, idxStr, dirStr] = btn.dataset.prodMove.split(':');
+            const idx = Number(idxStr);
+            const dir = Number(dirStr);
+            const f = state.franchises.find(x => x.id === fId);
+            if (!f) return;
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= f.products.length) return;
+            const item = f.products.splice(idx, 1)[0];
+            f.products.splice(targetIdx, 0, item);
+            render();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-add-prod]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const f = state.franchises.find(x => x.id === btn.dataset.addProd);
+            if (f) {
+              f.products.push({ id: 'p' + Date.now() + Math.floor(Math.random() * 100), name: '', tier: '' });
+              render();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-remove-prod]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [fId, pId] = btn.dataset.removeProd.split(':');
+            const f = state.franchises.find(x => x.id === fId);
+            if (f && f.products.length > 1) {
+              f.products = f.products.filter(p => p.id !== pId);
+              render();
+            }
+          });
+        });
+
+        // Category inputs
+        mainEl.querySelectorAll('[data-cat-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            state.category[e.target.dataset.catField] = e.target.value;
+          });
+        });
+
+        // Franchise name & fields
+        mainEl.querySelectorAll('[data-fran-name]').forEach(el => {
+          el.addEventListener('input', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.franName);
+            if (f) {
+              f.name = e.target.value;
+              renderProgressionBar();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-fran-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            const [id, key] = e.currentTarget.dataset.franField.split(':');
+            const f = state.franchises.find(x => x.id === id);
+            if (f) {
+              const html = e.currentTarget.innerHTML;
+              f[key] = plainTextFromHtml(html) ? html : '';
+              if (!e.currentTarget.querySelector('.agentic-text')) {
+                delete f.agenticFields[`step2:${key}`];
+              }
+              renderProgressionBar();
+            }
+          });
+        });
+
+        // Agentic mode toggles (Step 2 & Step 4)
+        mainEl.querySelectorAll('[data-agentic-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [stepStr, franId, val] = btn.dataset.agenticToggle.split(':');
+            const f = state.franchises.find(x => x.id === franId);
+            if (f) {
+              applyAgenticMode(f, Number(stepStr), val === 'yes');
+              render();
+            }
+          });
+        });
+
+        const addFranBtn = document.getElementById('addFranchiseBtn');
+        if (addFranBtn) {
+          addFranBtn.addEventListener('click', () => {
+            const nextNum = state.franchises.length + 1;
+            const newId = 'f' + Date.now();
+            state.franchises.push(createFranchise(newId, `Franchise #${nextNum}`));
+            render();
+          });
+        }
+
+        mainEl.querySelectorAll('[data-remove-fran]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.removeFran;
+            if (state.franchises.length <= 1) return;
+            state.franchises = state.franchises.filter(f => f.id !== id);
+            state.audiences.forEach(a => {
+              a.links = a.links.filter(l => l.franchiseId !== id);
+            });
+            state.audiences = state.audiences.filter(a => a.links.length > 0);
+            render();
+          });
+        });
+
+        // Audience profile tabs, modal, linking & objective selection
+        mainEl.querySelectorAll('[data-profile-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.profileTab;
+            state.activeProfileTabIndex = val === 'recap' ? 'recap' : Number(val);
+            render();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-recap-add-link]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const audId = btn.dataset.recapAddLink;
+            const selectEl = document.getElementById(`recap-add-fran-${audId}`);
+            const franId = selectEl ? selectEl.value : '';
+            const aud = state.audiences.find(x => x.id === audId);
+            if (aud && franId && !aud.links.some(l => l.franchiseId === franId)) {
+              aud.links.push({ franchiseId: franId, objective: '' });
+              render();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-socio-toggle]').forEach(el => {
+          el.addEventListener('change', e => {
+            const f = state.franchises.find(x => x.id === e.target.dataset.socioToggle);
+            if (!f) return;
+            const seg = e.target.value;
+            if (seg === 'None') {
+              f.socioVisionSegments = e.target.checked ? ['None'] : [];
+            } else {
+              f.socioVisionSegments = f.socioVisionSegments.filter(s => s !== 'None');
+              if (e.target.checked) {
+                if (!f.socioVisionSegments.includes(seg)) f.socioVisionSegments.push(seg);
+              } else {
+                f.socioVisionSegments = f.socioVisionSegments.filter(s => s !== seg);
+              }
+            }
+            render();
+          });
+        });
+
+        const openModalBtn = document.getElementById('openSuggestedModalBtn');
+        if (openModalBtn) {
+          openModalBtn.addEventListener('click', () => {
+            state.suggestedModalOpen = true;
+            render();
+          });
+        }
+
+        const closeModalBtn = document.getElementById('closeSuggestedModalBtn');
+        if (closeModalBtn) {
+          closeModalBtn.addEventListener('click', () => {
+            state.suggestedModalOpen = false;
+            render();
+          });
+        }
+
+        const backdropEl = document.getElementById('suggestedModalBackdrop');
+        if (backdropEl) {
+          backdropEl.addEventListener('click', e => {
+            if (e.target === backdropEl) {
+              state.suggestedModalOpen = false;
+              render();
+            }
+          });
+        }
+
+        const prevCohortBtn = document.getElementById('prevCohortBtn');
+        if (prevCohortBtn) {
+          prevCohortBtn.addEventListener('click', () => {
+            if (state.suggestedCohortIndex > 0) {
+              state.suggestedCohortIndex--;
+              render();
+            }
+          });
+        }
+
+        const nextCohortBtn = document.getElementById('nextCohortBtn');
+        if (nextCohortBtn) {
+          nextCohortBtn.addEventListener('click', () => {
+            if (state.suggestedCohortIndex < SUGGESTED_COHORTS.length - 1) {
+              state.suggestedCohortIndex++;
+              render();
+            }
+          });
+        }
+
+        const linkCohortBtn = document.getElementById('linkCohortToFranchiseBtn');
+        if (linkCohortBtn) {
+          linkCohortBtn.addEventListener('click', () => {
+            const cohortId = linkCohortBtn.dataset.cohortId;
+            const cohort = SUGGESTED_COHORTS.find(c => c.id === cohortId);
+            const activeFranchise = state.franchises[state.activeProfileTabIndex];
+            if (!cohort || !activeFranchise) return;
+
+            let aud = state.audiences.find(a => a.cohortId === cohort.id);
+            if (!aud) {
+              aud = {
+                id: 'a' + Date.now(),
+                cohortId: cohort.id,
+                name: cohort.name,
+                demographicTag: cohort.demographicTag,
+                description: cohort.description,
+                links: [],
+                strategy: {
+                  segmentDetails: '',
+                  behaviorsAndMotives: '',
+                  pastPurchaseBehavior: ''
+                }
+              };
+              state.audiences.push(aud);
+            }
+
+            if (!aud.links.some(l => l.franchiseId === activeFranchise.id)) {
+              aud.links.push({ franchiseId: activeFranchise.id, objective: '' });
+            }
+
+            state.suggestedModalOpen = false;
+            render();
+          });
+        }
+
+        mainEl.querySelectorAll('[data-profile-obj]').forEach(el => {
+          el.addEventListener('change', e => {
+            const [audId, franId] = e.target.dataset.profileObj.split(':');
+            const aud = state.audiences.find(x => x.id === audId);
+            const lnk = aud && aud.links.find(l => l.franchiseId === franId);
+            if (lnk) lnk.objective = e.target.value;
+          });
+        });
+
+        mainEl.querySelectorAll('[data-unlink-aud]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [audId, franId] = btn.dataset.unlinkAud.split(':');
+            const aud = state.audiences.find(x => x.id === audId);
+            if (!aud) return;
+            aud.links = aud.links.filter(l => l.franchiseId !== franId);
+            if (aud.links.length === 0) {
+              state.audiences = state.audiences.filter(x => x.id !== audId);
+            }
+            render();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-aud-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            const [id, key] = e.target.dataset.audField.split(':');
+            const a = state.audiences.find(x => x.id === id);
+            if (a) a[key] = e.target.value;
+          });
+        });
+
+        // Audience strategy inputs
+        mainEl.querySelectorAll('[data-strat-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            const [id, key] = e.currentTarget.dataset.stratField.split(':');
+            const a = state.audiences.find(x => x.id === id);
+            if (a) {
+              const html = e.currentTarget.innerHTML;
+              a.strategy[key] = plainTextFromHtml(html) ? html : '';
+              const activeFranchise = state.franchises[state.activeStrategyTabIndex];
+              if (activeFranchise && !e.currentTarget.querySelector('.agentic-text')) {
+                delete activeFranchise.agenticFields[`step4:${id}:${key}`];
+              }
+              renderProgressionBar();
+            }
+          });
+        });
+
+        // Audience strategy franchise tabs
+        mainEl.querySelectorAll('[data-strategy-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeStrategyTabIndex = Number(btn.dataset.strategyTab);
+            render();
+          });
+        });
+
+        // Annual strategy franchise tabs
+        mainEl.querySelectorAll('[data-annual-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeAnnualTabIndex = Number(btn.dataset.annualTab);
+            render();
+          });
+        });
+
+        // General info tabs & fields
+        mainEl.querySelectorAll('[data-gen-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeGeneralTabIndex = Number(btn.dataset.genTab);
+            render();
+          });
+        });
+
+        mainEl.querySelectorAll('[data-gen-field]').forEach(el => {
+          el.addEventListener('input', e => {
+            const [id, key] = e.target.dataset.genField.split(':');
+            const f = state.franchises.find(x => x.id === id);
+            if (f) {
+              f.general[key] = e.target.value;
+              renderProgressionBar();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-fran-budget], [data-prod-name], [data-fran-comp], [data-profile-obj]').forEach(el => {
+          el.addEventListener('input', () => renderProgressionBar());
+          el.addEventListener('change', () => renderProgressionBar());
+        });
+      }
+
+      function render() {
+        renderStepper();
+        renderProgressionBar();
+        const stepId = STEPS[state.currentStep].id;
+        if (stepId === 'scope') mainEl.innerHTML = renderStepScope();
+        else if (stepId === 'annual') mainEl.innerHTML = renderStepAnnual();
+        else if (stepId === 'profile') mainEl.innerHTML = renderStepProfile();
+        else if (stepId === 'strategy') mainEl.innerHTML = renderStepStrategy();
+        else if (stepId === 'general') mainEl.innerHTML = renderStepGeneral();
+        bindStepEvents();
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
