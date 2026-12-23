@@ -1425,6 +1425,34 @@
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(239, 68, 68, 0.25);
     }
+
+    /* Granularity Badges (Step 2 onward) */
+    .gran-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      margin-bottom: 2px;
+    }
+
+    .gran-badge.is-unmapped {
+      background: #f3f4f6;
+      color: #6b7280;
+      border-color: #d1d5db;
+    }
+
+    .gran-badge.is-discussion {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
   </style>
 </head>
 <body>
@@ -1515,9 +1543,7 @@
             elementsToTest: '',
             thinkDifferently: '',
             productLaunchDate: '',
-            moments: '',
-            dtcAvailability: '',
-            retailersStock: ''
+            moments: ''
           }
         };
       }
@@ -1787,6 +1813,13 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function granBadge(text, variant) {
+        const cls = variant === true || variant === 'unmapped'
+          ? 'is-unmapped'
+          : (variant === 'discussion' ? 'is-discussion' : '');
+        return `<span class="gran-badge ${cls}">Granularity: ${esc(text)}</span>`;
       }
 
       function getFranchiseName(id) {
@@ -2249,23 +2282,28 @@
             <div class="${isCompFranchise ? 'subgrid-4' : 'subgrid-3'}">
               <div class="subcard">
                 <label class="field-label" id="lbl-fran-existing-${activeFranchise.id}">Franchise / product existing business impact</label>
+                ${granBadge('Sub category \u2192 Franchise \u2192 Product')}
                 <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-existing-${activeFranchise.id}" id="fran-existing-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:existingImpact" data-placeholder="Enter existing business impact...">${activeFranchise.existingImpact}</div>
               </div>
               <div class="subcard">
                 <label class="field-label" id="lbl-fran-desired-${activeFranchise.id}">Franchise / Product desired business impact</label>
+                ${granBadge('Sub category \u2192 Franchise \u2192 Product')}
                 <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-desired-${activeFranchise.id}" id="fran-desired-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:desiredImpact" data-placeholder="Enter desired business impact...">${activeFranchise.desiredImpact}</div>
               </div>
               <div class="subcard">
                 <label class="field-label" id="lbl-fran-barriers-${activeFranchise.id}">Barriers to perception &amp; potential change</label>
+                ${granBadge('Franchise \u2192 Product')}
                 <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-barriers-${activeFranchise.id}" id="fran-barriers-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:barriers" data-placeholder="Enter barriers &amp; potential change...">${activeFranchise.barriers}</div>
               </div>
               <div class="subcard">
                 <label class="field-label" id="lbl-fran-conflicts-${activeFranchise.id}">In-brand portfolio conflicts</label>
+                ${granBadge('Franchise')}
                 <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-conflicts-${activeFranchise.id}" id="fran-conflicts-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:portfolioConflicts" data-placeholder="Enter in-brand portfolio conflicts...">${activeFranchise.portfolioConflicts}</div>
               </div>
               ${isCompFranchise ? `
                 <div class="subcard">
                   <label class="field-label" id="lbl-fran-comp-perf-${activeFranchise.id}">Competitors performance</label>
+                  ${granBadge('Brand / Category / Sub category')}
                   <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-fran-comp-perf-${activeFranchise.id}" id="fran-comp-perf-${activeFranchise.id}" data-fran-field="${activeFranchise.id}:competitorsPerformance" data-placeholder="Enter competitors performance for ${esc(activeFranchise.name || `Franchise #${state.activeAnnualTabIndex + 1}`)}...">${activeFranchise.competitorsPerformance}</div>
                 </div>
               ` : ''}
@@ -2295,23 +2333,28 @@
               <div class="subgrid-4">
                 <div class="subcard">
                   <label class="field-label" for="cat-challenge">Brand challenge</label>
+                  ${granBadge('Brand \u2192 Franchise \u2192 Product')}
                   <textarea class="textarea" id="cat-challenge" data-cat-field="brandChallenge" placeholder="Enter brand challenge...">${esc(state.category.brandChallenge)}</textarea>
                 </div>
                 <div class="subcard">
                   <label class="field-label" for="cat-changed">What has changed since last year</label>
+                  ${granBadge('Category \u2192 Brand \u2192 Franchise')}
                   <textarea class="textarea" id="cat-changed" data-cat-field="changedSinceLastYear" placeholder="Enter key changes...">${esc(state.category.changedSinceLastYear)}</textarea>
                 </div>
                 <div class="subcard">
                   <label class="field-label" for="cat-context">Brand context</label>
+                  ${granBadge('Brand \u2192 Sub category \u2192 Product')}
                   <textarea class="textarea" id="cat-context" data-cat-field="brandContext" placeholder="Enter brand context...">${esc(state.category.brandContext)}</textarea>
                 </div>
                 <div class="subcard">
                   <label class="field-label" for="cat-equity">Brand equity analysis</label>
+                  ${granBadge('Brand (in Sub category)')}
                   <textarea class="textarea" id="cat-equity" data-cat-field="brandEquityAnalysis" placeholder="Enter brand equity analysis...">${esc(state.category.brandEquityAnalysis)}</textarea>
                 </div>
                 ${isCompCategory ? `
                   <div class="subcard">
                     <label class="field-label" for="cat-comp-perf">Competitors performance</label>
+                    ${granBadge('Brand / Category / Sub category')}
                     <textarea class="textarea" id="cat-comp-perf" data-cat-field="competitorsPerformance" placeholder="Enter competitors performance (applies to all franchises)...">${esc(state.category.competitorsPerformance)}</textarea>
                   </div>
                 ` : ''}
@@ -2580,6 +2623,7 @@
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
                   <div class="subcard">
                     <label class="field-label" for="prof-obj-${aud.id}-${activeFranchise.id}">Objective</label>
+                    ${granBadge('Franchise')}
                     <select class="select" id="prof-obj-${aud.id}-${activeFranchise.id}" data-profile-obj="${aud.id}:${activeFranchise.id}">
                       <option value="">Select objective...</option>
                       ${objOptions}
@@ -2588,11 +2632,13 @@
 
                   <div class="subcard">
                     <label class="field-label" for="prof-name-${aud.id}-${activeFranchise.id}">Name</label>
+                    ${granBadge('Brand / Campaign \u2192 Franchise')}
                     <input type="text" class="input" id="prof-name-${aud.id}-${activeFranchise.id}" data-aud-field="${aud.id}:name" value="${esc(aud.name)}" placeholder="Audience name..." />
                   </div>
 
                   <div class="subcard" style="grid-column: 1 / -1;">
                     <label class="field-label" for="prof-desc-${aud.id}-${activeFranchise.id}">Description</label>
+                    ${granBadge('Brand / Campaign \u2192 Franchise')}
                     <textarea class="textarea" id="prof-desc-${aud.id}-${activeFranchise.id}" data-aud-field="${aud.id}:description" placeholder="Audience description...">${esc(aud.description)}</textarea>
                   </div>
                 </div>
@@ -2620,6 +2666,7 @@
                     <div>
                       <h3 class="block-title">SocioVision segments</h3>
                       <div style="font-size:12px; color:var(--aud-ink);">Select the segments this campaign targets.</div>
+                      ${granBadge('Not in prompt (Franchise in UI)', true)}
                     </div>
                     <span style="font-size:12px; color:var(--aud-ink); font-weight:600;">
                       ${activeFranchise.socioVisionSegments.filter(s => s !== 'None').length} selected for ${esc(franName)}
@@ -2701,14 +2748,17 @@
               <div class="subgrid-3">
                 <div class="subcard">
                   <label class="field-label" id="lbl-strat-seg-${activeFranchise.id}-${aud.id}">Segment details</label>
+                  ${granBadge('Category \u2192 Sub category \u2192 Franchise')}
                   <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-seg-${activeFranchise.id}-${aud.id}" id="strat-seg-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:segmentDetails" data-placeholder="Enter segment details...">${aud.strategy.segmentDetails}</div>
                 </div>
                 <div class="subcard">
                   <label class="field-label" id="lbl-strat-beh-${activeFranchise.id}-${aud.id}">Behaviors and motives</label>
+                  ${granBadge('Category \u2192 Sub category \u2192 Franchise')}
                   <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-beh-${activeFranchise.id}-${aud.id}" id="strat-beh-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:behaviorsAndMotives" data-placeholder="Enter behaviors and motives...">${aud.strategy.behaviorsAndMotives}</div>
                 </div>
                 <div class="subcard">
                   <label class="field-label" id="lbl-strat-past-${activeFranchise.id}-${aud.id}">Past purchase behavior</label>
+                  ${granBadge('Category \u2192 Sub category \u2192 Franchise')}
                   <div class="rich-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lbl-strat-past-${activeFranchise.id}-${aud.id}" id="strat-past-${activeFranchise.id}-${aud.id}" data-strat-field="${aud.id}:pastPurchaseBehavior" data-placeholder="Enter past purchase behavior...">${aud.strategy.pastPurchaseBehavior}</div>
                 </div>
               </div>
@@ -2778,40 +2828,38 @@
           {
             title: 'Creative considerations',
             fields: [
-              { key: 'creativePlatformDmi', label: 'Creative platform (DMI)' },
-              { key: 'creativePlatformLocalised', label: 'Creative platform (localised)' },
-              { key: 'advocacyFramework', label: 'Advocacy framework' },
-              { key: 'ambassadorTalents', label: 'Ambassador / talents' },
-              { key: 'broaderMarketingPlans', label: 'Broader marketing plans' }
+              { key: 'creativePlatformDmi', label: 'Creative platform (DMI)', granularity: 'Look at Creative - DMI assets' },
+              { key: 'creativePlatformLocalised', label: 'Creative platform (localised)', granularity: 'Look at Creative - DMI assets' },
+              { key: 'advocacyFramework', label: 'Advocacy framework', granularity: 'FOR DISCUSSION: Franchise', variant: 'discussion' },
+              { key: 'ambassadorTalents', label: 'Ambassador / talents', granularity: 'FOR DISCUSSION: Franchise', variant: 'discussion' },
+              { key: 'broaderMarketingPlans', label: 'Broader marketing plans', granularity: 'Franchise' }
             ]
           },
           {
             title: 'Planning guardrails',
             fields: [
-              { key: 'betIqInsights', label: 'BetIQ / MMM / ROE insights' },
-              { key: 'existingContext', label: 'Existing context, data, information or insight' },
-              { key: 'mediaConsiderations', label: 'Media considerations' },
-              { key: 'onlineDestinations', label: 'Online destinations' },
-              { key: 'retailConsiderations', label: 'Retail considerations' },
-              { key: 'otherConsiderations', label: 'Other considerations' },
-              { key: 'measurementOfSuccess', label: 'Measurement of success' }
+              { key: 'betIqInsights', label: 'BetIQ / MMM / ROE insights', granularity: 'Franchise' },
+              { key: 'existingContext', label: 'Existing context, data, information or insight', granularity: 'Franchise \u2192 Product' },
+              { key: 'mediaConsiderations', label: 'Media considerations', granularity: 'Not in prompt', variant: 'unmapped' },
+              { key: 'onlineDestinations', label: 'Online destinations', granularity: 'Franchise \u2192 Product' },
+              { key: 'retailConsiderations', label: 'Retail considerations', granularity: 'Franchise \u2192 Product' },
+              { key: 'otherConsiderations', label: 'Other considerations', granularity: 'FOR DISCUSSION: Brand \u2192 Franchise', variant: 'discussion' },
+              { key: 'measurementOfSuccess', label: 'Measurement of success', granularity: 'Not in prompt', variant: 'unmapped' }
             ]
           },
           {
             title: 'What does innovation look like',
             fields: [
-              { key: 'innovationAppetite', label: 'What is your appetite for innovation / test & learns?' },
-              { key: 'elementsToTest', label: 'Specific elements to test with this activation' },
-              { key: 'thinkDifferently', label: 'How could we think differently' }
+              { key: 'innovationAppetite', label: 'What is your appetite for innovation / test & learns?', granularity: 'Franchise' },
+              { key: 'elementsToTest', label: 'Specific elements to test with this activation', granularity: 'Franchise' },
+              { key: 'thinkDifferently', label: 'How could we think differently', granularity: 'Franchise' }
             ]
           },
           {
             title: 'Time sensitivities',
             fields: [
-              { key: 'productLaunchDate', label: 'Product launch date', type: 'date' },
-              { key: 'moments', label: 'Moments' },
-              { key: 'dtcAvailability', label: 'DTC availability' },
-              { key: 'retailersStock', label: 'Retailers that will stock' }
+              { key: 'productLaunchDate', label: 'Product launch date', type: 'date', granularity: 'Product' },
+              { key: 'moments', label: 'Moments', granularity: 'FOR DISCUSSION: Brand \u2192 Franchise', variant: 'discussion' }
             ]
           }
         ];
@@ -2820,6 +2868,7 @@
           const fieldsHtml = sec.fields.map(fld => `
             <div class="subcard">
               <label class="field-label" for="gen-${activeFranchise.id}-${fld.key}">${fld.label}</label>
+              ${granBadge(fld.granularity, fld.variant)}
               ${fld.type === 'date' ? `
                 <input
                   type="date"
