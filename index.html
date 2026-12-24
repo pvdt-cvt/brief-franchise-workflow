@@ -1453,6 +1453,433 @@
       color: var(--warn-ink);
       border-color: var(--warn-border);
     }
+
+    /* Brief Material CTA (Top-Left of Brief Scope) */
+    .brief-material-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brief-material-cta {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 4px 12px 4px 4px;
+      margin: -4px 0 -4px -4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .brief-material-cta:hover {
+      background: rgba(209, 0, 116, 0.06);
+    }
+
+    .brief-material-cta:focus-visible {
+      outline: 2px solid #c8006e;
+      outline-offset: 2px;
+    }
+
+    .brief-material-icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid #d1d5db;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #1f2937;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .brief-material-cta:hover .brief-material-icon-btn {
+      border-color: #c8006e;
+      box-shadow: 0 3px 10px rgba(200, 0, 110, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .brief-material-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #c8006e;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 20px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .brief-material-cta-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .brief-material-cta:hover .brief-material-cta-label {
+      color: #c8006e;
+    }
+
+    /* Brief Material Modal */
+    .bm-modal-card {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 24px 54px rgba(17, 24, 39, 0.25);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .bm-modal-head {
+      padding: 26px 28px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bm-modal-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.02em;
+    }
+
+    .bm-modal-subtitle {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #4b5563;
+    }
+
+    .bm-modal-body {
+      padding: 4px 28px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bm-section {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bm-section.is-cat {
+      border-color: rgba(234, 179, 8, 0.55);
+      background: #fffdf5;
+    }
+
+    .bm-section.is-fran {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: #fffafa;
+    }
+
+    .bm-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bm-section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bm-section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bm-section-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .bm-section-pill.is-cat {
+      background: var(--cat-bg);
+      color: var(--cat-ink);
+      border: 1px solid var(--cat-border);
+    }
+
+    .bm-section-pill.is-fran {
+      background: var(--fran-bg);
+      color: var(--fran-ink);
+      border: 1px solid var(--fran-border);
+    }
+
+    .bm-dropzone {
+      border: 2px dashed #d1d5db;
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bm-dropzone:hover {
+      border-color: #c8006e;
+      background: #fdf2f8;
+    }
+
+    .bm-rerun-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bm-rerun-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #c8006e;
+      border: 1px solid #c8006e;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .bm-rerun-btn:hover {
+      background: #a5005a;
+      border-color: #a5005a;
+    }
+
+    .bm-rerun-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bm-status-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .bm-status-tag.is-new {
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1px solid #f9a8d4;
+    }
+
+    .bm-status-tag.is-extracted {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #d1d5db;
+    }
+
+    .bm-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .bm-confirm-card {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(17, 24, 39, 0.28);
+      width: 100%;
+      max-width: 420px;
+      padding: 22px 24px 18px;
+    }
+
+    .bm-confirm-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bm-confirm-msg {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #374151;
+    }
+
+    .bm-confirm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .bm-dropzone-icon {
+      color: #c8006e;
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bm-dropzone-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 4px;
+    }
+
+    .bm-dropzone-hint {
+      font-size: 12px;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .bm-file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bm-file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .bm-file-icon {
+      color: #c8006e;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .bm-file-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bm-fran-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.28);
+      padding-bottom: 8px;
+    }
+
+    .bm-fran-tab {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fran-ink);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bm-fran-tab:hover {
+      background: var(--fran-bg);
+    }
+
+    .bm-fran-tab[aria-selected="true"] {
+      background: var(--fran-border);
+      color: #ffffff;
+      border-color: var(--fran-border);
+    }
+
+    .bm-fran-tab-count {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(153, 27, 27, 0.12);
+      color: inherit;
+    }
+
+    .bm-fran-tab[aria-selected="true"] .bm-fran-tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .bm-file-delete {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .bm-file-delete:hover {
+      color: #dc2626;
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .bm-empty-note {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -1615,6 +2042,14 @@
         activeGeneralTabIndex: 0,
         suggestedModalOpen: false,
         suggestedCohortIndex: 0,
+        briefMaterialModalOpen: false,
+        briefMaterialConfirmOpen: false,
+        activeBriefMaterialFranchiseId: 'f1',
+        briefMaterialMockCounter: { category: 0, franchise: 0 },
+        briefMaterials: {
+          category: [],
+          franchise: []
+        },
         brandInfoOpen: true,
         scope: {
           briefName: '',
@@ -1886,7 +2321,9 @@
 
         stepperEl.querySelectorAll('.step-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.currentStep = Number(btn.dataset.step);
+            const nextStep = Number(btn.dataset.step);
+            if (state.currentStep === 0 && nextStep > 0) markBriefMaterialsExtracted();
+            state.currentStep = nextStep;
             render();
           });
         });
@@ -1907,6 +2344,256 @@
               Next step &rarr;
             </button>
           </div>
+        `;
+      }
+
+      const MOCK_BRIEF_FILES = {
+        category: [
+          "Loreal echo FCWO FR H1'26 2026-11-24-13-30.xlsx",
+          "(IMC RELEASE BOOK) L'OREAL PARIS REVITALIFT.pdf",
+          'Brand Equity & Category Performance H1 2026.pptx',
+          'Annual Category Media Benchmark 2026.xlsx'
+        ],
+        franchise: [
+          'GLASS SKIN DMI ADVOCACY GUIDELINES.pdf',
+          'Revitalift Glass Skin Innovation Deck.pptx',
+          'Franchise Launch Playbook Q1 2027.pdf',
+          'Franchise Consumer Insights & Claims.xlsx'
+        ]
+      };
+
+      function markBriefMaterialsExtracted() {
+        state.briefMaterials.category.forEach(d => { d.extracted = true; });
+        state.briefMaterials.franchise.forEach(d => { d.extracted = true; });
+      }
+
+      function getActiveBriefMaterialFranchise() {
+        const found = state.franchises.find(f => f.id === state.activeBriefMaterialFranchiseId);
+        if (found) return found;
+        const first = state.franchises[0] || null;
+        state.activeBriefMaterialFranchiseId = first ? first.id : '';
+        return first;
+      }
+
+      function addMockBriefMaterial(level) {
+        const pool = MOCK_BRIEF_FILES[level];
+        const idx = state.briefMaterialMockCounter[level];
+        state.briefMaterialMockCounter[level] = idx + 1;
+        const baseName = pool[idx % pool.length];
+        const cycle = Math.floor(idx / pool.length);
+        const name = cycle > 0 ? baseName.replace(/(\.[^.]+)$/, ` (${cycle + 1})$1`) : baseName;
+        const entry = {
+          id: `bm-${level}-${Date.now()}-${idx}`,
+          name,
+          extracted: false
+        };
+        if (level === 'franchise') {
+          const activeFran = getActiveBriefMaterialFranchise();
+          entry.franchiseId = activeFran ? activeFran.id : '';
+        }
+        state.briefMaterials[level].push(entry);
+        render();
+      }
+
+      function renderFranchiseReadOnlyDisclaimer() {
+        return `
+          <div class="discussion-banner" style="margin-bottom:12px;">
+            <div class="discussion-text">
+              <span class="badge-discussion">FOR DISCUSSION</span>
+              Franchises users can only read other franchises inputs
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBriefMaterialBar() {
+        const totalBriefMaterialCount = state.briefMaterials.category.length + state.briefMaterials.franchise.length;
+        return `
+          <div class="brief-material-bar">
+            <button type="button" class="brief-material-cta" id="openBriefMaterialModalBtn" aria-haspopup="dialog">
+              <span class="brief-material-icon-btn" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6z"></path>
+                  <polyline points="14 2 14 6 18 6"></polyline>
+                  <path d="M6 6H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1"></path>
+                </svg>
+                ${totalBriefMaterialCount > 0 ? `<span class="brief-material-count">${totalBriefMaterialCount}</span>` : ''}
+              </span>
+              <span class="brief-material-cta-label">Upload your brief material</span>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderBriefMaterialModal() {
+        if (!state.briefMaterialModalOpen) return '';
+
+        const catFiles = state.briefMaterials.category;
+        const franFiles = state.briefMaterials.franchise;
+        const isStep2OrLater = state.currentStep >= 1;
+        const unextractedCount = [...catFiles, ...franFiles].filter(d => !d.extracted).length;
+
+        const docIconSvg = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        `;
+
+        const trashIconSvg = `
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `;
+
+        const cloudUploadSvg = `
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 16l-4-4-4 4"></path>
+            <path d="M12 12v9"></path>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+          </svg>
+        `;
+
+        const catFilesHtml = catFiles.length
+          ? `<div class="bm-file-list">
+              ${catFiles.map(doc => `
+                <div class="bm-file-row">
+                  <span class="bm-file-icon">${docIconSvg}</span>
+                  <span class="bm-file-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+                  <span class="bm-status-tag ${doc.extracted ? 'is-extracted' : 'is-new'}" title="${doc.extracted ? 'Previously extracted and used' : 'Newly added — not yet extracted'}">${doc.extracted ? 'Extracted' : 'New'}</span>
+                  <button type="button" class="bm-file-delete" data-bm-delete="category:${doc.id}" aria-label="Remove ${esc(doc.name)}">
+                    ${trashIconSvg}
+                  </button>
+                </div>
+              `).join('')}
+            </div>`
+          : `<p class="bm-empty-note">No Brand / category-level documents uploaded yet.</p>`;
+
+        const activeBmFran = getActiveBriefMaterialFranchise();
+        const activeBmFranId = activeBmFran ? activeBmFran.id : '';
+        const activeBmFranName = activeBmFran ? (activeBmFran.name || 'Franchise') : 'Franchise';
+        const activeFranFiles = franFiles.filter(doc => doc.franchiseId === activeBmFranId);
+
+        const bmFranTabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = f.id === activeBmFranId;
+          const count = franFiles.filter(doc => doc.franchiseId === f.id).length;
+          return `
+            <button
+              type="button"
+              class="bm-fran-tab"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-bm-fran-tab="${esc(f.id)}"
+            >
+              <span>${esc(f.name || `Franchise #${idx + 1}`)}</span>
+              ${count > 0 ? `<span class="bm-fran-tab-count">${count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const franFilesHtml = activeFranFiles.length
+          ? `<div class="bm-file-list">
+              ${activeFranFiles.map(doc => `
+                <div class="bm-file-row">
+                  <span class="bm-file-icon">${docIconSvg}</span>
+                  <span class="bm-file-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+                  <span class="bm-status-tag ${doc.extracted ? 'is-extracted' : 'is-new'}" title="${doc.extracted ? 'Previously extracted and used' : 'Newly added — not yet extracted'}">${doc.extracted ? 'Extracted' : 'New'}</span>
+                  <button type="button" class="bm-file-delete" data-bm-delete="franchise:${doc.id}" aria-label="Remove ${esc(doc.name)}">
+                    ${trashIconSvg}
+                  </button>
+                </div>
+              `).join('')}
+            </div>`
+          : `<p class="bm-empty-note">No documents uploaded yet for ${esc(activeBmFranName)}.</p>`;
+
+        const rerunBarHtml = isStep2OrLater ? `
+          <div class="bm-rerun-bar">
+            <button type="button" class="bm-rerun-btn" id="rerunDocExtractionBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Re-run document extraction
+            </button>
+            ${unextractedCount > 0 ? `<span class="bm-rerun-hint">${unextractedCount} new ${unextractedCount === 1 ? 'document' : 'documents'} pending extraction</span>` : ''}
+          </div>
+        ` : '';
+
+        const confirmPopupHtml = state.briefMaterialConfirmOpen ? `
+          <div class="bm-confirm-backdrop" id="bmConfirmBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="bmConfirmTitle">
+            <div class="bm-confirm-card">
+              <h4 class="bm-confirm-title" id="bmConfirmTitle">Re-run document extraction</h4>
+              <p class="bm-confirm-msg">This will run documents extraction and add information to previously filled brief fields.</p>
+              <div class="bm-confirm-actions">
+                <button type="button" class="btn btn-secondary" id="bmConfirmCancelBtn">Cancel</button>
+                <button type="button" class="bm-rerun-btn" id="bmConfirmProceedBtn">Run extraction</button>
+              </div>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="modal-backdrop" id="briefMaterialModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="briefMaterialModalTitle">
+            <div class="bm-modal-card">
+              <div class="bm-modal-head">
+                <div>
+                  <h3 class="bm-modal-title" id="briefMaterialModalTitle">Brief material</h3>
+                  <p class="bm-modal-subtitle">Upload brief materials to help the assistant generate more accurate, relevant and actionable content for your brief.</p>
+                </div>
+                <button type="button" class="modal-close" id="closeBriefMaterialModalBtn" aria-label="Close modal">&times;</button>
+              </div>
+              <div class="bm-modal-body">
+                <div class="discussion-banner" style="margin-bottom:0;">
+                  <div class="discussion-text">
+                    <span class="badge-discussion">FOR DISCUSSION</span>
+                    Document upload granularity (splitting Brand / category-level vs. Franchise-level materials) and how each level feeds into the assistant are still under discussion.
+                  </div>
+                </div>
+
+                ${rerunBarHtml}
+
+                <section class="bm-section is-cat" aria-label="Brand / category-level documents">
+                  <div class="bm-section-head">
+                    <div class="bm-section-title-group">
+                      <span class="dot dot-cat" aria-hidden="true"></span>
+                      <h4 class="bm-section-title">Brand / category-level documents</h4>
+                    </div>
+                    <span class="bm-section-pill is-cat">${catFiles.length} ${catFiles.length === 1 ? 'file' : 'files'}</span>
+                  </div>
+                  <div class="bm-dropzone" data-bm-mock-add="category" tabindex="0" role="button" aria-label="Click to add a sample Brand or category-level document">
+                    <div class="bm-dropzone-icon">${cloudUploadSvg}</div>
+                    <p class="bm-dropzone-title">Drop files here or click to browse</p>
+                    <p class="bm-dropzone-hint">PDF, PPTX, XLSX, CSV up to 200 MB</p>
+                  </div>
+                  ${catFilesHtml}
+                </section>
+
+                <section class="bm-section is-fran" aria-label="Franchise-level documents">
+                  <div class="bm-section-head">
+                    <div class="bm-section-title-group">
+                      <span class="dot dot-fran" aria-hidden="true"></span>
+                      <h4 class="bm-section-title">Franchise-level documents</h4>
+                    </div>
+                    <span class="bm-section-pill is-fran">${franFiles.length} ${franFiles.length === 1 ? 'file' : 'files'}</span>
+                  </div>
+                  <div class="bm-fran-tabs" role="tablist" aria-label="Franchise document tabs">
+                    ${bmFranTabsHtml}
+                  </div>
+                  <div class="bm-dropzone" data-bm-mock-add="franchise" tabindex="0" role="button" aria-label="Click to add a sample document for ${esc(activeBmFranName)}">
+                    <div class="bm-dropzone-icon">${cloudUploadSvg}</div>
+                    <p class="bm-dropzone-title">Drop files here or click to browse</p>
+                    <p class="bm-dropzone-hint">Uploading to ${esc(activeBmFranName)} &middot; PDF, PPTX, XLSX, CSV up to 200 MB</p>
+                  </div>
+                  ${franFilesHtml}
+                </section>
+              </div>
+            </div>
+          </div>
+          ${confirmPopupHtml}
         `;
       }
 
@@ -2181,6 +2868,7 @@
                   <button type="button" class="btn btn-secondary" id="addFranchiseBtn">+ Add Franchise</button>
                 </div>
               </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
               <div id="budgetErrorBanner" class="budget-error-banner" style="margin-bottom:12px; display:${isOverBudget ? 'block' : 'none'};" role="alert">
                 ${isPctMode
                   ? `Total franchise media budget (${Number(totalAllocatedPct.toFixed(2))}%) cannot exceed 100%.`
@@ -2279,6 +2967,7 @@
                 </div>
               </div>
             </div>
+            ${renderFranchiseReadOnlyDisclaimer()}
             <div class="${isCompFranchise ? 'subgrid-4' : 'subgrid-3'}">
               <div class="subcard">
                 <label class="field-label" id="lbl-fran-existing-${activeFranchise.id}">Franchise / product existing business impact</label>
@@ -2572,6 +3261,7 @@
                 <h3 class="block-title">Selected Audiences — Recap</h3>
                 <span style="font-size:12px; color:var(--fran-ink); font-weight:500;">Modify linked franchises or objectives directly below</span>
               </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
               <div style="display:flex; flex-direction:column; gap:14px;">
                 ${recapCardsHtml}
               </div>
@@ -2658,6 +3348,7 @@
                   View suggested audience
                 </button>
               </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
               <div style="display:flex; flex-direction:column; gap:14px;">
                 ${cardsHtml}
 
@@ -2794,6 +3485,7 @@
                   </div>
                 </div>
               </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
               <div style="display:flex; flex-direction:column; gap:14px;">
                 ${cardsHtml}
               </div>
@@ -2907,6 +3599,13 @@
           </div>
 
           <div class="stage-panel">
+            <div class="discussion-banner" style="margin-bottom:0;">
+              <div class="discussion-text">
+                <span class="badge-discussion">FOR DISCUSSION</span>
+                Are there cross-franchise guidelines or are every guidelines necessarily franchise specific ?
+              </div>
+            </div>
+
             <div class="tabs-bar" role="tablist" aria-label="Franchise general info tabs">
               ${tabsHtml}
             </div>
@@ -2915,6 +3614,7 @@
               <div class="block-header">
                 <h3 class="block-title">${esc(activeFranchise.name)} — General Info</h3>
               </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
               <div class="discussion-banner" style="margin-bottom:14px;">
                 <div class="discussion-text">
                   <span class="badge-discussion">For Discussion</span>
@@ -2994,6 +3694,7 @@
               if (bannerEl) bannerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               return;
             }
+            if (state.currentStep === 0) markBriefMaterialsExtracted();
             if (state.currentStep < STEPS.length - 1) { state.currentStep++; render(); }
           });
         }
@@ -3283,6 +3984,96 @@
           });
         });
 
+        const openBriefMaterialBtn = document.getElementById('openBriefMaterialModalBtn');
+        if (openBriefMaterialBtn) {
+          openBriefMaterialBtn.addEventListener('click', () => {
+            state.briefMaterialModalOpen = true;
+            render();
+          });
+        }
+
+        const closeBriefMaterialBtn = document.getElementById('closeBriefMaterialModalBtn');
+        if (closeBriefMaterialBtn) {
+          closeBriefMaterialBtn.addEventListener('click', () => {
+            state.briefMaterialModalOpen = false;
+            render();
+          });
+        }
+
+        const briefMaterialBackdrop = document.getElementById('briefMaterialModalBackdrop');
+        if (briefMaterialBackdrop) {
+          briefMaterialBackdrop.addEventListener('click', e => {
+            if (e.target === briefMaterialBackdrop) {
+              state.briefMaterialModalOpen = false;
+              state.briefMaterialConfirmOpen = false;
+              render();
+            }
+          });
+        }
+
+        mainEl.querySelectorAll('[data-bm-mock-add]').forEach(zone => {
+          const level = zone.dataset.bmMockAdd;
+          zone.addEventListener('click', () => addMockBriefMaterial(level));
+          zone.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              addMockBriefMaterial(level);
+            }
+          });
+        });
+
+        const rerunBtn = document.getElementById('rerunDocExtractionBtn');
+        if (rerunBtn) {
+          rerunBtn.addEventListener('click', () => {
+            state.briefMaterialConfirmOpen = true;
+            render();
+          });
+        }
+
+        const confirmBackdrop = document.getElementById('bmConfirmBackdrop');
+        if (confirmBackdrop) {
+          confirmBackdrop.addEventListener('click', e => {
+            if (e.target === confirmBackdrop) {
+              state.briefMaterialConfirmOpen = false;
+              render();
+            }
+          });
+        }
+
+        const confirmCancelBtn = document.getElementById('bmConfirmCancelBtn');
+        if (confirmCancelBtn) {
+          confirmCancelBtn.addEventListener('click', () => {
+            state.briefMaterialConfirmOpen = false;
+            render();
+          });
+        }
+
+        const confirmProceedBtn = document.getElementById('bmConfirmProceedBtn');
+        if (confirmProceedBtn) {
+          confirmProceedBtn.addEventListener('click', () => {
+            markBriefMaterialsExtracted();
+            state.briefMaterialConfirmOpen = false;
+            render();
+          });
+        }
+
+        mainEl.querySelectorAll('[data-bm-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [level, docId] = btn.dataset.bmDelete.split(':');
+            if (state.briefMaterials[level]) {
+              state.briefMaterials[level] = state.briefMaterials[level].filter(d => d.id !== docId);
+              render();
+            }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-bm-fran-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeBriefMaterialFranchiseId = btn.dataset.bmFranTab;
+            render();
+          });
+        });
+
         const openModalBtn = document.getElementById('openSuggestedModalBtn');
         if (openModalBtn) {
           openModalBtn.addEventListener('click', () => {
@@ -3456,13 +4247,32 @@
         renderStepper();
         renderProgressionBar();
         const stepId = STEPS[state.currentStep].id;
-        if (stepId === 'scope') mainEl.innerHTML = renderStepScope();
-        else if (stepId === 'annual') mainEl.innerHTML = renderStepAnnual();
-        else if (stepId === 'profile') mainEl.innerHTML = renderStepProfile();
-        else if (stepId === 'strategy') mainEl.innerHTML = renderStepStrategy();
-        else if (stepId === 'general') mainEl.innerHTML = renderStepGeneral();
+        const showBriefMaterial = stepId !== 'profile';
+        if (!showBriefMaterial) state.briefMaterialModalOpen = false;
+        let stepHtml = '';
+        if (stepId === 'scope') stepHtml = renderStepScope();
+        else if (stepId === 'annual') stepHtml = renderStepAnnual();
+        else if (stepId === 'profile') stepHtml = renderStepProfile();
+        else if (stepId === 'strategy') stepHtml = renderStepStrategy();
+        else if (stepId === 'general') stepHtml = renderStepGeneral();
+        mainEl.innerHTML =
+          (showBriefMaterial ? renderBriefMaterialBar() : '') +
+          stepHtml +
+          (showBriefMaterial ? renderBriefMaterialModal() : '');
         bindStepEvents();
       }
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (state.briefMaterialConfirmOpen) {
+            state.briefMaterialConfirmOpen = false;
+            render();
+          } else if (state.briefMaterialModalOpen) {
+            state.briefMaterialModalOpen = false;
+            render();
+          }
+        }
+      });
 
       render();
     })();
