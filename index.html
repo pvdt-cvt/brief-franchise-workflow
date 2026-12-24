@@ -113,7 +113,7 @@
       margin: 0 auto;
       padding: 12px 24px;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -148,17 +148,33 @@
     }
 
     .step-num {
-      width: 26px;
+      min-width: 26px;
       height: 26px;
+      padding: 0 6px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
       background: var(--border);
       color: var(--ink);
+    }
+
+    .step-btn.is-suggestion {
+      border-style: dashed;
+      border-color: #c8006e;
+    }
+
+    .step-btn.is-suggestion .step-num {
+      background: #fdf2f8;
+      color: #c8006e;
+    }
+
+    .step-btn.is-suggestion[aria-current="step"] .step-num {
+      background: #c8006e;
+      color: #ffffff;
     }
 
     .step-btn[aria-current="step"] .step-num {
@@ -1854,6 +1870,82 @@
       color: #ffffff;
     }
 
+    .bm-doc-scope-select {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 3px 8px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .bm-doc-scope-select:focus-visible {
+      outline: 2px solid #c8006e;
+      outline-offset: 1px;
+    }
+
+    .bm-subsection-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .bm-subsection-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bm-subsection-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bm-subsection-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bm-subsection-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bm-subsection-desc {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .badge-suggestion {
+      display: inline-block;
+      background: #fdf2f8;
+      color: #c8006e;
+      border: 1px solid #f5b4d6;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
     .bm-file-delete {
       appearance: none;
       background: transparent;
@@ -1906,6 +1998,7 @@
     (function () {
       const STEPS = [
         { id: 'scope', num: 1, title: 'Brief scope', sub: 'Category, Franchises & Intent', dots: ['cat', 'fran'] },
+        { id: 'materials', num: '1bis', title: 'Brief material', sub: 'Suggestion: Guided upload', dots: ['cat', 'fran'], isSuggestion: true },
         { id: 'annual', num: 2, title: 'Annual strategy', sub: 'Category & Franchises', dots: ['cat', 'fran'] },
         { id: 'profile', num: 3, title: 'Audience profile', sub: 'Link to Franchise & Objective', dots: ['aud', 'fran'] },
         { id: 'strategy', num: 4, title: 'Audience strategy', sub: 'Deep dive per audience', dots: ['aud'] },
@@ -2308,7 +2401,7 @@
           const isCurrent = idx === state.currentStep;
           const dotsHtml = step.dots.map(d => `<span class="dot dot-${d}" aria-hidden="true"></span>`).join('');
           return `
-            <button type="button" class="step-btn" data-step="${idx}" ${isCurrent ? 'aria-current="step"' : ''}>
+            <button type="button" class="step-btn${step.isSuggestion ? ' is-suggestion' : ''}" data-step="${idx}" ${isCurrent ? 'aria-current="step"' : ''}>
               <span class="step-num">${step.num}</span>
               <span class="step-meta">
                 <span class="step-label">${esc(step.title)}</span>
@@ -2322,7 +2415,7 @@
         stepperEl.querySelectorAll('.step-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const nextStep = Number(btn.dataset.step);
-            if (state.currentStep === 0 && nextStep > 0) markBriefMaterialsExtracted();
+            if (state.currentStep <= 1 && nextStep >= 2) markBriefMaterialsExtracted();
             state.currentStep = nextStep;
             render();
           });
@@ -2375,7 +2468,20 @@
         return first;
       }
 
-      function addMockBriefMaterial(level) {
+      const BRIEF_SUBSECTIONS = {
+        category: [
+          { id: 'dmi-strategy', title: 'DMI strategy', desc: 'Brand equity, annual category strategy, IMC release books' },
+          { id: 'guidelines', title: 'Guidelines (Advocacy, media)', desc: 'Category advocacy playbooks, creative & media guidelines' },
+          { id: 'performance', title: 'Performance & benchmarks', desc: 'FCWO, media spend, competitive tracking & benchmarks' }
+        ],
+        franchise: [
+          { id: 'dmi-strategy', title: 'DMI strategy', desc: 'Franchise innovation decks, launch playbooks & portfolio role' },
+          { id: 'guidelines', title: 'Guidelines (Advocacy, media)', desc: 'Franchise advocacy guidelines, creative & media playbooks' },
+          { id: 'insights', title: 'Consumer & product insights', desc: 'Target cohort studies, claims & clinical proof points' }
+        ]
+      };
+
+      function addMockBriefMaterial(level, sectionId) {
         const pool = MOCK_BRIEF_FILES[level];
         const idx = state.briefMaterialMockCounter[level];
         state.briefMaterialMockCounter[level] = idx + 1;
@@ -2385,7 +2491,9 @@
         const entry = {
           id: `bm-${level}-${Date.now()}-${idx}`,
           name,
-          extracted: false
+          extracted: false,
+          scopeType: 'DMI',
+          section: sectionId || BRIEF_SUBSECTIONS[level][0].id
         };
         if (level === 'franchise') {
           const activeFran = getActiveBriefMaterialFranchise();
@@ -2430,7 +2538,7 @@
 
         const catFiles = state.briefMaterials.category;
         const franFiles = state.briefMaterials.franchise;
-        const isStep2OrLater = state.currentStep >= 1;
+        const isStep2OrLater = state.currentStep >= 2;
         const unextractedCount = [...catFiles, ...franFiles].filter(d => !d.extracted).length;
 
         const docIconSvg = `
@@ -2464,6 +2572,10 @@
                 <div class="bm-file-row">
                   <span class="bm-file-icon">${docIconSvg}</span>
                   <span class="bm-file-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+                  <select class="bm-doc-scope-select" data-bm-doc-scope="category:${doc.id}" aria-label="Document origin for ${esc(doc.name)}">
+                    <option value="DMI" ${(doc.scopeType || 'DMI') === 'DMI' ? 'selected' : ''}>DMI</option>
+                    <option value="Local" ${doc.scopeType === 'Local' ? 'selected' : ''}>Local</option>
+                  </select>
                   <span class="bm-status-tag ${doc.extracted ? 'is-extracted' : 'is-new'}" title="${doc.extracted ? 'Previously extracted and used' : 'Newly added — not yet extracted'}">${doc.extracted ? 'Extracted' : 'New'}</span>
                   <button type="button" class="bm-file-delete" data-bm-delete="category:${doc.id}" aria-label="Remove ${esc(doc.name)}">
                     ${trashIconSvg}
@@ -2501,6 +2613,10 @@
                 <div class="bm-file-row">
                   <span class="bm-file-icon">${docIconSvg}</span>
                   <span class="bm-file-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+                  <select class="bm-doc-scope-select" data-bm-doc-scope="franchise:${doc.id}" aria-label="Document origin for ${esc(doc.name)}">
+                    <option value="DMI" ${(doc.scopeType || 'DMI') === 'DMI' ? 'selected' : ''}>DMI</option>
+                    <option value="Local" ${doc.scopeType === 'Local' ? 'selected' : ''}>Local</option>
+                  </select>
                   <span class="bm-status-tag ${doc.extracted ? 'is-extracted' : 'is-new'}" title="${doc.extracted ? 'Previously extracted and used' : 'Newly added — not yet extracted'}">${doc.extracted ? 'Extracted' : 'New'}</span>
                   <button type="button" class="bm-file-delete" data-bm-delete="franchise:${doc.id}" aria-label="Remove ${esc(doc.name)}">
                     ${trashIconSvg}
@@ -2908,6 +3024,158 @@
                   </div>
                 </div>
               ` : ''}
+            </section>
+          </div>
+          ${renderFooter()}
+        `;
+      }
+
+      function renderStepMaterials() {
+        const catFiles = state.briefMaterials.category;
+        const franFiles = state.briefMaterials.franchise;
+        const activeBmFran = getActiveBriefMaterialFranchise();
+        const activeBmFranId = activeBmFran ? activeBmFran.id : '';
+        const activeBmFranName = activeBmFran ? (activeBmFran.name || 'Franchise') : 'Franchise';
+
+        const docIconSvg = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        `;
+        const trashIconSvg = `
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `;
+        const cloudUploadSvg = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 16l-4-4-4 4"></path>
+            <path d="M12 12v9"></path>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+          </svg>
+        `;
+
+        function renderDocRows(level, docs, emptyMsg) {
+          if (!docs.length) return `<p class="bm-empty-note">${esc(emptyMsg)}</p>`;
+          return `<div class="bm-file-list">
+            ${docs.map(doc => `
+              <div class="bm-file-row">
+                <span class="bm-file-icon">${docIconSvg}</span>
+                <span class="bm-file-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+                <select class="bm-doc-scope-select" data-bm-doc-scope="${level}:${doc.id}" aria-label="Document origin for ${esc(doc.name)}">
+                  <option value="DMI" ${(doc.scopeType || 'DMI') === 'DMI' ? 'selected' : ''}>DMI</option>
+                  <option value="Local" ${doc.scopeType === 'Local' ? 'selected' : ''}>Local</option>
+                </select>
+                <span class="bm-status-tag ${doc.extracted ? 'is-extracted' : 'is-new'}">${doc.extracted ? 'Extracted' : 'New'}</span>
+                <button type="button" class="bm-file-delete" data-bm-delete="${level}:${doc.id}" aria-label="Remove ${esc(doc.name)}">${trashIconSvg}</button>
+              </div>
+            `).join('')}
+          </div>`;
+        }
+
+        const catSubsectionsHtml = BRIEF_SUBSECTIONS.category.map((sub, idx) => {
+          const docs = catFiles.filter(d => (d.section || BRIEF_SUBSECTIONS.category[0].id) === sub.id);
+          return `
+            <div class="bm-subsection-card">
+              <div class="bm-subsection-head">
+                <div>
+                  <h4 class="bm-subsection-title">${esc(sub.title)}</h4>
+                  <p class="bm-subsection-desc">${esc(sub.desc)}</p>
+                </div>
+                <span class="bm-section-pill is-cat">${docs.length}</span>
+              </div>
+              <div class="bm-dropzone" style="padding:14px 12px;" data-bm-mock-add="category" data-bm-section="${esc(sub.id)}" tabindex="0" role="button" aria-label="Click to add a sample ${esc(sub.title)} document">
+                <div class="bm-dropzone-icon">${cloudUploadSvg}</div>
+                <p class="bm-dropzone-title" style="font-size:13px;">Drop files here or click to browse</p>
+                <p class="bm-dropzone-hint">PDF, PPTX, XLSX, CSV up to 200 MB</p>
+              </div>
+              ${renderDocRows('category', docs, idx === 0 ? 'No DMI strategy docs yet.' : 'No documents uploaded yet.')}
+            </div>
+          `;
+        }).join('');
+
+        const bmFranTabsHtml = state.franchises.map((f, idx) => {
+          const isSelected = f.id === activeBmFranId;
+          const count = franFiles.filter(doc => doc.franchiseId === f.id).length;
+          return `
+            <button type="button" class="bm-fran-tab" role="tab" aria-selected="${isSelected}" data-bm-fran-tab="${esc(f.id)}">
+              <span>${esc(f.name || `Franchise #${idx + 1}`)}</span>
+              ${count > 0 ? `<span class="bm-fran-tab-count">${count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const activeFranFiles = franFiles.filter(doc => doc.franchiseId === activeBmFranId);
+        const franSubsectionsHtml = BRIEF_SUBSECTIONS.franchise.map(sub => {
+          const docs = activeFranFiles.filter(d => (d.section || BRIEF_SUBSECTIONS.franchise[0].id) === sub.id);
+          return `
+            <div class="bm-subsection-card">
+              <div class="bm-subsection-head">
+                <div>
+                  <h4 class="bm-subsection-title">${esc(sub.title)}</h4>
+                  <p class="bm-subsection-desc">${esc(sub.desc)}</p>
+                </div>
+                <span class="bm-section-pill is-fran">${docs.length}</span>
+              </div>
+              <div class="bm-dropzone" style="padding:14px 12px;" data-bm-mock-add="franchise" data-bm-section="${esc(sub.id)}" tabindex="0" role="button" aria-label="Click to add a sample ${esc(sub.title)} document for ${esc(activeBmFranName)}">
+                <div class="bm-dropzone-icon">${cloudUploadSvg}</div>
+                <p class="bm-dropzone-title" style="font-size:13px;">Drop files here or click to browse</p>
+                <p class="bm-dropzone-hint">${esc(activeBmFranName)} &middot; PDF, PPTX, XLSX, CSV</p>
+              </div>
+              ${renderDocRows('franchise', docs, `No ${sub.title.toLowerCase()} docs yet.`)}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="step-header">
+            <div>
+              <h2 class="step-title">1bis. Brief material <span class="badge-suggestion">Suggestion</span></h2>
+              <p class="step-desc">Dedicated guided upload step separating Brand / category-level and Franchise-level documents by document type.</p>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="discussion-banner" style="margin-bottom:0;">
+              <div class="discussion-text">
+                <span class="badge-discussion">FOR DISCUSSION</span>
+                Alternative suggestion to the floating upload button: a dedicated Step 1bis with guided sub-sections (DMI strategy, Guidelines, etc.) to help users know which documents to upload at each level.
+              </div>
+            </div>
+
+            <section class="block block-cat" aria-label="Brand / category-level documents">
+              <div class="block-header">
+                <div class="bm-section-title-group">
+                  <span class="dot dot-cat" aria-hidden="true"></span>
+                  <h3 class="block-title">Brand / category-level documents</h3>
+                </div>
+                <span class="bm-section-pill is-cat">${catFiles.length} ${catFiles.length === 1 ? 'file' : 'files'}</span>
+              </div>
+              <div class="bm-subsection-grid">
+                ${catSubsectionsHtml}
+              </div>
+            </section>
+
+            <section class="block block-fran" aria-label="Franchise-level documents">
+              <div class="block-header">
+                <div class="bm-section-title-group">
+                  <span class="dot dot-fran" aria-hidden="true"></span>
+                  <h3 class="block-title">Franchise-level documents</h3>
+                </div>
+                <span class="bm-section-pill is-fran">${franFiles.length} ${franFiles.length === 1 ? 'file' : 'files'}</span>
+              </div>
+              ${renderFranchiseReadOnlyDisclaimer()}
+              <div class="bm-fran-tabs" role="tablist" aria-label="Franchise document tabs" style="margin-bottom:14px;">
+                ${bmFranTabsHtml}
+              </div>
+              <div class="bm-subsection-grid">
+                ${franSubsectionsHtml}
+              </div>
             </section>
           </div>
           ${renderFooter()}
@@ -3694,7 +3962,7 @@
               if (bannerEl) bannerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               return;
             }
-            if (state.currentStep === 0) markBriefMaterialsExtracted();
+            if (state.currentStep <= 1) markBriefMaterialsExtracted();
             if (state.currentStep < STEPS.length - 1) { state.currentStep++; render(); }
           });
         }
@@ -4013,12 +4281,21 @@
 
         mainEl.querySelectorAll('[data-bm-mock-add]').forEach(zone => {
           const level = zone.dataset.bmMockAdd;
-          zone.addEventListener('click', () => addMockBriefMaterial(level));
+          const sectionId = zone.dataset.bmSection || '';
+          zone.addEventListener('click', () => addMockBriefMaterial(level, sectionId));
           zone.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              addMockBriefMaterial(level);
+              addMockBriefMaterial(level, sectionId);
             }
+          });
+        });
+
+        mainEl.querySelectorAll('[data-bm-doc-scope]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const [level, docId] = e.target.dataset.bmDocScope.split(':');
+            const doc = state.briefMaterials[level] && state.briefMaterials[level].find(d => d.id === docId);
+            if (doc) doc.scopeType = e.target.value;
           });
         });
 
@@ -4247,10 +4524,11 @@
         renderStepper();
         renderProgressionBar();
         const stepId = STEPS[state.currentStep].id;
-        const showBriefMaterial = stepId !== 'profile';
+        const showBriefMaterial = stepId !== 'profile' && stepId !== 'materials';
         if (!showBriefMaterial) state.briefMaterialModalOpen = false;
         let stepHtml = '';
         if (stepId === 'scope') stepHtml = renderStepScope();
+        else if (stepId === 'materials') stepHtml = renderStepMaterials();
         else if (stepId === 'annual') stepHtml = renderStepAnnual();
         else if (stepId === 'profile') stepHtml = renderStepProfile();
         else if (stepId === 'strategy') stepHtml = renderStepStrategy();
